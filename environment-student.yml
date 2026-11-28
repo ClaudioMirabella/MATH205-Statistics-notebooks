@@ -1,0 +1,20 @@
+# MATH 205: Python on your own laptop (optional; useful for the data projects).
+# The course notebooks also run in the browser with nothing installed: see the course site.
+#
+#   conda env create -f environment-student.yml     # once
+#   conda activate math205
+#   jupyter lab                                      # then open the notebooks folder
+#
+# Only what the notebooks need. (The instructor's environment.yml also installs the test tools.)
+name: math205
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - numpy>=2.1
+  - scipy>=1.13
+  - pandas>=3.0           # the browser runs pandas 3.0.2: the same behaviour (copy-on-write, string dtype)
+  - matplotlib>=3.6
+  - jupyterlab
+  - ipywidgets>=8         # sliders in the notebooks

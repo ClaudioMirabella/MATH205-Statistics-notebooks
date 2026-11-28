@@ -1,0 +1,10 @@
+body,type,mass [10^24 kg],diameter [km],distance from the Sun [10^6 km],orbital period [d]
+Mercury,planet,0.330,4879,57.9,88.0
+Venus,planet,4.87,12104,108.2,224.7
+Earth,planet,5.97,12756,149.6,365.2
+Mars,planet,0.642,6792,228.0,687.0
+Jupiter,planet,1898,142984,778.5,4331
+Saturn,planet,568,120536,1432.0,10747
+Uranus,planet,86.8,51118,2867.0,30589
+Neptune,planet,102,49528,4515.0,59800
+Pluto,dwarf planet,0.0130,2376,5906.4,90560
