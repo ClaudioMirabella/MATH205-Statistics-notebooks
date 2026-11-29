@@ -174,3 +174,59 @@ def test_the_shaft_process_of_notebooks_12_to_15_is_the_generators():
         cells = json.loads((NOTEBOOKS / f"{name}.ipynb").read_text(encoding="utf-8"))["cells"]
         sources = " ".join("".join(cell["source"]) for cell in cells if cell["cell_type"] == "code")
         assert f"{module.TARGET:.3f}" in sources and f"{module.PROCESS_SD:.3f}" in sources, name
+
+
+# --- Block 4 of the notebooks (16-21): four generated sets and Hubble's 1929 table ------------------
+BLOCK4_GENERATED = ("spring_calibration", "machining_processes", "attribute_qc", "defects_by_shift")
+BLOCK4_FILES = {"attribute_qc": ("attribute_qc_welds", "attribute_qc_panels")}
+SPRING_FIT = (4.7836, 0.2969)  # mm per N and mm: the slope and residual SD shown in notebook 16
+FIT_DECIMALS = 4
+WELD_TOTALS = (226, 5000, 34)  # defective, inspected, defective on day 14 (notebook 20)
+SPECIAL_DAY = 14
+SCRATCH_TOTAL = 77  # scratches on the 32 panels (notebook 20)
+DEFECTS_CHI2 = 15.65  # chi-square of independence of shift and type (notebook 18)
+HUBBLE_SOURCES = NOTEBOOKS.parent / "datasets" / "sources" / "hubble_1929"
+
+
+@pytest.mark.parametrize("name", BLOCK4_GENERATED)
+def test_block4_seed_is_the_first_meeting_its_rule(name):
+    module = _generator(GENERATE / f"gen_{name}.py")
+    assert module.seed_rule_holds(module.SEED)
+    assert not any(module.seed_rule_holds(s) for s in range(module.SEED_SEARCH_START, module.SEED))
+    for stored in BLOCK4_FILES.get(name, (name,)):
+        assert BY_NAME[stored]["seed"] == module.SEED
+
+
+def test_block4_spring_as_notebook_16_shows_it():
+    df = pd.read_csv(DATA / "spring_calibration.csv")
+    x, y = df["load [N]"].to_numpy(), df["extension [mm]"].to_numpy()
+    b1, b0 = np.polyfit(x, y, 1)
+    s = np.sqrt(((y - b0 - b1 * x) ** 2).sum() / (x.size - 2))
+    assert (round(b1, FIT_DECIMALS), round(s, FIT_DECIMALS)) == SPRING_FIT
+
+
+def test_block4_attribute_charts_as_notebook_20_shows_them():
+    welds = pd.read_csv(DATA / "attribute_qc_welds.csv")
+    special = int(welds.loc[welds["day"] == SPECIAL_DAY, "defective"].iloc[0])
+    assert (int(welds["defective"].sum()), int(welds["inspected"].sum()), special) == WELD_TOTALS
+    assert int(pd.read_csv(DATA / "attribute_qc_panels.csv")["scratches"].sum()) == SCRATCH_TOTAL
+
+
+def test_block4_defects_chi_square_as_notebook_18_shows_it():
+    from scipy import stats
+
+    df = pd.read_csv(DATA / "defects_by_shift.csv")
+    table = df.pivot(index="shift", columns="defect type", values="count").to_numpy()
+    assert round(stats.chi2_contingency(table, correction=False).statistic, 2) == DEFECTS_CHI2
+
+
+def test_block4_hubble_entries_agree_value_by_value():
+    entry_a, entry_b = HUBBLE_SOURCES / "entry_A_from_scan.csv", HUBBLE_SOURCES / "entry_B_second_reading.csv"
+    if not (entry_a.exists() and entry_b.exists()):
+        pytest.skip("the private transcriptions are not in this copy")
+    a = pd.read_csv(entry_a, comment="#", dtype=str)
+    b = pd.read_csv(entry_b, comment="#", dtype=str).iloc[::-1].reset_index(drop=True)
+    assert a.equals(b)
+    stored = pd.read_csv(DATA / "hubble_1929.csv")
+    assert list(stored["object"]) == list(a["object"].str.strip())
+    assert np.array_equal(stored.iloc[:, 1:].to_numpy(), a.iloc[:, 1:].astype(float).to_numpy())

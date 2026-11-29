@@ -238,9 +238,12 @@ The notebooks are added block by block before their weeks.
 | 13 | [Point estimation: bias, MSE, moments, maximum likelihood](13_Estimation.ipynb) | 18 | muon decay times and shaft diameters (generated), Rutherford and Geiger 1910, Newcomb 1882 |
 | 14 | [Confidence intervals](14_Confidence_Intervals.ipynb) (two parts) | 19 (Part 1), 20 (Part 2) | shaft diameters, GNSS fixes and component lifetimes (generated), Michelson 1879, EUR/USD |
 | 15 | [Hypothesis tests, p-values, power](15_Hypothesis_Tests_Power.ipynb) (two parts) | 21 (Part 1), 22 (Part 2) | search radar trials, shaft diameters, photon counts, GNSS fixes and pendulum laboratory (generated), EUR/USD |
-
-Planned: 16 regression; 17 correlation; 18 chi-square tests; 19 ANOVA; 20 control charts and
-capability; 21 simulation and the bootstrap.
+| 16 | [Simple linear regression](16_Simple_Linear_Regression.ipynb) (two parts) | 23 (Part 1), 24 (Part 2) | Hubble 1929, Michelson 1879, planets, spring calibration (generated) |
+| 17 | [Correlation](17_Correlation.ipynb) | 25 | two stocks (generated), US unemployment and inflation, EUR/USD |
+| 18 | [Chi-square tests: goodness of fit and independence](18_Chi_Square_Tests.ipynb) | 26 | Rutherford and Geiger 1910, USGS earthquakes 2024, photon counts and defects by shift (generated), EUR/USD |
+| 19 | [One-way analysis of variance](19_One_Way_ANOVA.ipynb) | 27 | Michelson 1879, machining processes (generated), EUR/USD |
+| 20 | [Control charts and process capability](20_Control_Charts_Capability.ipynb) (two parts) | 28 (Part 1), 29 (Part 2) | shaft diameters, welds and painted panels (generated) |
+| 21 | [Simulation and the bootstrap; choosing the method](21_Simulation_Bootstrap_Synthesis.ipynb) | 30 (at home; the mock final in class) | Newcomb 1882, component lifetimes and muon decay times (generated) |
 """)
 
 md(r"""

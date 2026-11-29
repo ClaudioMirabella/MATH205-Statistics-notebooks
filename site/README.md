@@ -52,6 +52,9 @@ python serve_site.py --lan      # also for the laptops on the same network or ho
 
 ## Publish
 
+The site is online at https://claudiomirabella.github.io/MATH205-Statistics-notebooks/ (repository https://github.com/ClaudioMirabella/MATH205-Statistics-notebooks, first published
+2026-11-28 with notebooks 00-15).
+
 The whole site is the folder `_output/`. In the public repository the workflow `.github/workflows/site.yml`
 installs `requirements-site.txt` (with numpy, scipy, pandas and matplotlib, so that the library and data
 tests run before every build), builds the site and publishes it with GitHub Pages at every push to `main`

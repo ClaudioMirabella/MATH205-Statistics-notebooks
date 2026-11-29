@@ -76,12 +76,13 @@ READING_ORDER = (
     ("Week 12 - Simple linear regression (Sessions 23-24)", ("16",)),
     ("Week 13 - Correlation; chi-square tests (Sessions 25-26)", ("17", "18")),
     ("Week 14 - One-way ANOVA; control charts (Sessions 27-28)", ("19", "20")),
-    ("Week 15 - Capability; simulation and the bootstrap (Sessions 29-30)", ("21",)),
+    # one line per week (the plan check reads the line so): longer than the usual 110 characters
+    ("Week 15 - Attribute charts and capability; simulation and the bootstrap (Sessions 29-30)", ("20", "21")),  # noqa: E501
 )
 PLANNED = {f"{number:02d}" for number in range(22)}  # notebooks 00-21 of the plan
 # A notebook used in two weeks (one notebook, two parts): listed again in the later week, with this label
 # after its title. Any other number listed twice in READING_ORDER stops the build.
-LISTED_TWICE = {"05": "(Part 2: counting)"}
+LISTED_TWICE = {"05": "(Part 2: counting)", "20": "(Part 2: attribute charts and capability)"}
 UNPLACED_HEADING = "More notebooks"  # anything new that READING_ORDER does not mention yet
 EXTRA_FILES = ("statlib.py",)
 DATA_FOLDER = "data"
@@ -157,6 +158,9 @@ SLIDER_NOTE = (
 
 
 # ================================================================================================
+LF = "\n"                         # the line end of every staged file, on every system (code review C9)
+
+
 def log(message: str) -> None:
     print(message, flush=True)
 
@@ -395,7 +399,8 @@ def stage_contents() -> tuple[pathlib.Path, list[dict]]:
     names = {source.name: published_name(source.name, revisions) for source in sources}
     for source in sources:
         copy = with_published_links(student_notebook(source), names)
-        (stage / names[source.name]).write_text(json.dumps(copy, indent=1), encoding="utf-8")
+        (stage / names[source.name]).write_text(json.dumps(copy, indent=1), encoding="utf-8",
+                                                newline=LF)        # LF on every system (code review C9)
         entry = revisions.get(source.name.split("_")[0], {})
         listing.append(
             {

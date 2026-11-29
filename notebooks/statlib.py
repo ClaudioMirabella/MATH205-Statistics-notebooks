@@ -80,11 +80,32 @@ Sampling distributions, estimation, intervals, tests (Sessions 17-22, notebooks 
     z_test, t_test, proportion_test, variance_test, TestResult   the tests in five steps (21-22, 15)
     power_z, power_curve, simulate_power, sample_size_power   power of the z test (Session 22, 15)
     two_sample_t, paired_t   two samples (Welch by default) and paired data (Session 22, seen, 15)
+Regression, correlation, chi-square, ANOVA, control charts, the bootstrap (Sessions 23-30, notebooks
+16-21; Block 4)
+    fit_line, LineFit   the least-squares line b0 + b1 x: Sxx, Sxy, residuals, SSE, s, R^2 (Session 23, 16)
+    regression_table, RegressionTable   SE, t, p and intervals of b0 and b1; F = t^2 seen (24, 16)
+    predict             the interval for the mean response or for one new reading at x0 (24, 16)
+    residual_plots      residuals against x and the fitted values, their normal plot (24, 16)
+    correlation         r = Sxy / sqrt(Sxx Syy) and r^2 (Session 25, 17)
+    correlation_test    the t test of rho = 0, n - 2 degrees of freedom (25, 17)
+    chisq_gof, GofResult   chi-square goodness of fit, df = k - 1 - estimated (Session 26, 18)
+    pool_cells          the course's pooling of end classes until every E >= 5 (26, 18)
+    chisq_independence  the contingency-table test, no continuity correction (26, 18)
+    f_dist              the F distribution (Session 27, 19); critical("F", 0.05, df=(2, 9)) its table value
+    anova_oneway, AnovaResult   one-way ANOVA from the groups or from n, means, SDs (27, 19)
+    control_constants, ControlConstants   d2, d3, c4 for n = 2-10, computed at import (Session 28, 20)
+    xbar_r_chart, xbar_s_chart, ChartResult   X-bar with R (or s) charts, Phase I and II (28, 20)
+    run_rules           eight successive points on one side of the center line (28, seen, 20)
+    average_run_length  P(signal) with both tails and ARL = 1/P after a shift (28, 20)
+    p_chart, np_chart, c_chart   attribute charts, a negative LCL replaced by 0 (Session 29, 20)
+    capability, Capability   Cp, Cpk and the share out of specification (29, 20)
+    bootstrap, Bootstrap, bootstrap_plot   resampling with replacement: SE, percentile interval (30, 21)
 Exercises
     check               a number (or array) found by hand against the expected one; mistakes=[(value,
                         MISTAKE_...)] names the typical mistakes of an exercise (Block 3 review)
     check_choice        a word, such as "reject H0", with the course's synonyms (DECISION_SYNONYMS;
-                        ERROR_WORDS and ERROR_SYNONYMS for "no error", "Type I", "Type II")
+                        ERROR_WORDS and ERROR_SYNONYMS for "no error", "Type I", "Type II"; METHOD_WORDS
+                        and METHOD_SYNONYMS for the method names of notebook 21)
     check_interval      an interval (lower, upper); mistakes= as in check
     answered            have all the answers of a cell been typed? (Block 1's gate, kept)
     solved              are all the answers of a cell right? (what reveals them waits until then)
@@ -2499,7 +2520,7 @@ GRID_POINTS = 1001                      # likelihood_grid
 INTERVALS_SHOWN = 50                    # interval_plot
 ESTIMATOR_NAMES = ("mean", "median", "trimmed", "s2", "var_n", "sd")
 COVERAGE_METHODS = ("z", "t", "z with s", "proportion")
-CRITICAL_NAMES = ("z", "t", "chi2")     # F waits for Block 4 (Session 27)
+CRITICAL_NAMES = ("z", "t", "chi2", "F")  # F: Block 4 (Session 27), its df a pair (numerator, denominator)
 TABLE_DECIMALS = 3                      # a critical value as the printed tables give it (1.960, 2.093)
 STAT_DECIMALS = 4                       # z, t, chi-square and probabilities printed with four decimals
 P_FLOOR = 1e-4                          # a p-value below it is printed "below 0.0001"
@@ -2560,13 +2581,109 @@ class TestResult(NamedTuple):
     __test__ = False                    # a result, not a test: pytest must not collect it
 
 
-# The fields a student can type after a result of notebooks 12-15 (check names them: review B3)
+# The result types of notebooks 16-21 (Block 4), here so that RESULT_FIELDS can name their fields
+class LineFit(NamedTuple):
+    """The least-squares line of notebook 16: y-hat = b0 + b1 x."""
+    b0: float
+    b1: float
+    n: int
+    xbar: float
+    ybar: float
+    sxx: float
+    sxy: float
+    syy: float
+    sse: float
+    s: float
+    r2: float
+    fitted: np.ndarray
+    residuals: np.ndarray
+    x: np.ndarray                       # the x values (corrections of 2026-11-28, code review C5)
+
+
+class RegressionTable(NamedTuple):
+    rows: pd.DataFrame
+    f: float
+    f_p: float
+    df: int
+
+
+class GofResult(NamedTuple):
+    """A chi-square test of notebook 18. ``table``: for a goodness of fit the columns O, E and (O - E)^2/E;
+    for independence the expected counts E (the same rows and columns as the data)."""
+    statistic: float
+    df: int
+    p_value: float
+    critical: float
+    reject: bool
+    table: pd.DataFrame
+
+
+class AnovaResult(NamedTuple):
+    sstr: float
+    sse: float
+    sst: float
+    df_treatment: int
+    df_error: int
+    mstr: float
+    mse: float
+    f: float
+    p_value: float
+    critical: float
+    reject: bool
+    means: pd.Series
+
+
+class ControlConstants(NamedTuple):
+    n: int
+    d2: float
+    d3: float
+    c4: float
+
+
+class ChartResult(NamedTuple):
+    """A control chart of notebook 20; the r_ fields belong to the second chart (R or s) of xbar_r_chart and
+    xbar_s_chart (None for the p, np and c charts). ``signals``: the subgroup numbers (from 1) beyond the
+    limits."""
+    center: float
+    lcl: float
+    ucl: float
+    r_center: float | None
+    r_lcl: float | None
+    r_ucl: float | None
+    signals: list
+    r_signals: list
+
+
+class Capability(NamedTuple):
+    cp: float
+    cpk: float
+    share_out: float
+
+
+class Bootstrap(NamedTuple):
+    estimate: float
+    se: float
+    lower: float
+    upper: float
+    replicates: np.ndarray
+
+
+# The fields a student can type after a result of notebooks 12-15 (check names them: review B3), and
+# of notebooks 16-21 (Block 4)
 RESULT_FIELDS = MappingProxyType({
     GridMax: ("best", "step", "value"),
     Interval: ("lower", "upper", "margin", "estimate", "critical"),
     VarianceInterval: ("sd_lower", "sd_upper", "var_lower", "var_upper"),
     Coverage: ("share", "hits", "se"),
     TestResult: ("statistic", "p_value", "critical"),
+    LineFit: ("b1", "b0", "r2", "s", "sxx", "sxy", "syy", "sse"),
+    RegressionTable: ("rows", "f", "f_p"),
+    GofResult: ("statistic", "p_value", "critical", "df"),
+    AnovaResult: ("f", "p_value", "critical", "mstr", "mse", "sstr", "sse"),
+    ControlConstants: ("d2", "d3", "c4"),
+    ChartResult: ("ucl", "lcl", "center", "signals"),
+    Capability: ("cp", "cpk", "share_out"),
+    Bootstrap: ("se", "lower", "upper", "estimate"),
 })
 RESULT_FIELDS_TYPES = tuple(RESULT_FIELDS)
 
@@ -2917,9 +3034,11 @@ def mse_study(estimators, dist, n: int, true_value: float, reps: int = DEFAULT_R
 # --- Sessions 19-20, notebook 14: confidence intervals ----------------------------------------------
 def critical(dist_name: str, area: float, df: float | None = None) -> float:
     """The UPPER-tail critical value: the point with ``area`` above it, as the printed tables give it (Devore
-    A.3 for z, A.5 for t, A.7 for chi-square; Ross 5.5, 5.8: z_alpha, t_(alpha, n), chi-square_(alpha, n)).
-    ``dist_name``: "z", "t" (needs df) or "chi2" (needs df); F waits for Session 27. critical("t", 0.025,
-    df=13) is t_(0.025, 13) = 2.160. Sessions 19-22, notebooks 14-15."""
+    A.3 for z, A.5 for t, A.7 for chi-square, A.9 for F; Ross 5.5, 5.8: z_alpha, t_(alpha, n),
+    chi-square_(alpha, n), F_(alpha, n, m)). ``dist_name``: "z", "t" (needs df), "chi2" (needs df) or "F"
+    (Block 4, Session 27: df a pair (numerator, denominator)). critical("t", 0.025, df=13) is t_(0.025,
+    13) = 2.160; critical("F", 0.05, df=(2, 9)) is F_(0.05, 2, 9) = 4.256. Sessions 19-22 and 27, notebooks
+    14-15 and 19."""
     if dist_name not in CRITICAL_NAMES:
         raise StatlibError(f"dist_name must be one of {', '.join(repr(d) for d in CRITICAL_NAMES)}, got "
                            f"{dist_name!r}")
@@ -2931,6 +3050,15 @@ def critical(dist_name: str, area: float, df: float | None = None) -> float:
     if df is None:
         raise StatlibError(f"{dist_name} needs its degrees of freedom: critical(\"{dist_name}\", {area:g}, "
                            "df=...)")
+    if dist_name == "F":
+        try:                                    # a ragged df such as ((1, 2), 3): numpy cannot shape it
+            pair = not isinstance(df, (str, bytes)) and np.ndim(df) == 1 and len(df) == 2
+        except (TypeError, ValueError):
+            pair = False
+        if not pair:
+            raise StatlibError(f"F has two degrees of freedom, (numerator, denominator): critical(\"F\", "
+                               f"{area:g}, df=(2, 9)); got df={df!r}")
+        return float(_stats.f.isf(area, _df(df[0]), _df(df[1])))
     return _upper(dist_name, area, _df(df))
 
 
@@ -3595,6 +3723,1037 @@ def paired_t(x: ArrayLike, y: ArrayLike, *, alternative: str = TWO_SIDED, alpha:
 
 
 # ---------------------------------------------------------------------------
+# Regression, correlation, chi-square, ANOVA, control charts, the bootstrap (Sessions 23-30, notebooks
+# 16-21; Block 4 of the notebooks)
+# ---------------------------------------------------------------------------
+MIN_LINE_POINTS = 3                     # a line through 2 points leaves no residual: s is not defined
+RESIDUALS_SHOWN = 20                    # fit_line prints at most this many residuals
+LINE_TERMS = 2                          # b0 and b1: the residual SD has n - 2 degrees of freedom
+SE_DIGITS = 2                           # regression_table: an estimate shows 2 significant digits of its SE
+PERFECT_FIT = 1e-12                     # SSE below this share of Syy: every point on the line (rounding only)
+PREDICT_KINDS = ("mean", "new")         # predict: the mean response, or one new reading
+MIN_GROUPS = 2                          # anova_oneway: at least two groups
+SD_RATIO_RULE = 2.0                     # anova_oneway: largest / smallest SD at most about 2 (rule of thumb)
+RUN_LENGTH = 8                          # run_rules: eight successive points on one side (Devore 16.2, rule 3)
+CONSTANT_SIZES = range(2, 11)           # control_constants: subgroups of 2 to 10
+CONSTANT_DECIMALS = 4                   # d2, d3, c4 printed to four decimals (the course's table: three)
+RANGE_GRID = (-8.0, 8.0, 801)           # the integration grid of d2 and d3 (standard normal x)
+RANGE_W_GRID = (0.0, 12.0, 601)         # the range w of n standard normals (its CDF integrated)
+BOOTSTRAP_PERCENT = (PERCENT * (1 - DEFAULT_CONFIDENCE) / 2, PERCENT * (1 + DEFAULT_CONFIDENCE) / 2)
+PER_MILLION = 1e6                       # capability: the share out of specification per million items
+LAMBDA_NAME = "<lambda>"                # bootstrap prints "the statistic" for a function without a name
+BOOTSTRAP_BINS = 60                     # bootstrap_plot: classes of the histogram (the gaps of a median)
+CHART_SIGNAL_COLOR = "C3"
+FEWER = "or fewer"                      # pool_cells: the pooled lower class, "1 or fewer"
+ID_COLUMN_WORDS = ("subgroup", "sample")   # a DataFrame column named so holds numbers of subgroups, not data
+PHASE_LINE_STYLE = ":"
+
+
+# --- Sessions 23-24, notebook 16: simple linear regression ------------------------------------------
+def _pairs(x, y, minimum: int = MIN_LINE_POINTS) -> tuple[np.ndarray, np.ndarray]:
+    """Two samples of the same length (pairs), at least ``minimum`` of them, refused in words otherwise."""
+    xs, ys = _sample(x, "x"), _sample(y, "y")
+    if xs.size != ys.size:
+        raise StatlibError(f"x and y must have the same length (pairs), got {xs.size} and {ys.size}")
+    if xs.size < minimum:
+        raise StatlibError(f"at least {minimum} pairs are needed (with {xs.size} the line passes through "
+                           "every point and leaves no residual to estimate the scatter)")
+    return xs, ys
+
+
+def _list_values(values: np.ndarray, shown: int) -> str:
+    text = ", ".join(_fmt(v) for v in values[:shown])
+    return text + (f", ... ({values.size} in all)" if values.size > shown else "")
+
+
+def fit_line(x: ArrayLike, y: ArrayLike, *, x_unit: str = "", y_unit: str = "", show: bool = True) -> LineFit:
+    """The least-squares line y-hat = b0 + b1 x of y on x (Ross 9.2; Devore 12.2): Sxx = sum (x - x-bar)^2,
+    Sxy = sum (x - x-bar)(y - y-bar), b1 = Sxy / Sxx, b0 = y-bar - b1 x-bar; the residuals e = y - y-hat (they
+    add to 0); SSE = sum e^2; s = sqrt(SSE / (n - 2)) estimates sigma; R^2 = 1 - SSE / Syy, the share of the
+    variation of y explained by the line. The course writes b0, b1 (Devore's beta_0-hat, beta_1-hat; Ross's A,
+    B). Prints the steps with units (b1 in y-unit per x-unit); returns LineFit. Session 23, notebook 16."""
+    xs, ys = _pairs(x, y)
+    x_unit, y_unit = _unit_from(x, x_unit), _unit_from(y, y_unit)
+    n = xs.size
+    xbar, ybar = float(xs.mean()), float(ys.mean())
+    sxx = float(((xs - xbar) ** 2).sum())
+    if sxx == 0:
+        raise StatlibError(f"all the x values are equal (x = {_fmt(xbar)}): Sxx = 0, so no line can be "
+                           "fitted")
+    if np.all(ys == ys[0]):
+        raise StatlibError(f"all the y values are equal (y = {_fmt(ybar)}): Syy = 0, so R^2 is not defined "
+                           "(the line is flat and explains nothing); check the data")
+    sxy = float(((xs - xbar) * (ys - ybar)).sum())
+    syy = float(((ys - ybar) ** 2).sum())
+    b1 = sxy / sxx
+    b0 = ybar - b1 * xbar
+    fitted = b0 + b1 * xs
+    residuals = ys - fitted
+    sse = float((residuals ** 2).sum())
+    s = math.sqrt(sse / (n - LINE_TERMS))
+    r2 = 1.0 - sse / syy
+    if show:
+        slope_unit = f"{y_unit} per {x_unit}" if x_unit and y_unit else y_unit
+        print(f"  least-squares line of y on x, n = {n}")
+        print(f"  x-bar = {_fmt(xbar)}, y-bar = {_fmt(ybar)}")
+        print(f"  Sxx = sum (x - x-bar)^2 = {_fmt(sxx)};  Sxy = sum (x - x-bar)(y - y-bar) = {_fmt(sxy)};  "
+              f"Syy = {_fmt(syy)}")
+        print(f"  b1 = Sxy / Sxx = {_fmt(sxy)} / {_fmt(sxx)} = {_with_unit(_fmt(b1), slope_unit)}")
+        print(f"  b0 = y-bar - b1 x-bar = {_fmt(ybar)} - {_fmt(b1)} x {_fmt(xbar)} = "
+              f"{_with_unit(_fmt(b0), y_unit)}")
+        print(f"  fitted line: y-hat = {_fmt(b0)} + {_fmt(b1)} x")
+        print(f"  residuals e = y - y-hat: {_list_values(residuals, RESIDUALS_SHOWN)} (they add to 0)")
+        print(f"  SSE = sum e^2 = {_fmt(sse)};  s = sqrt(SSE / (n - 2)) = sqrt({_fmt(sse)} / "
+              f"{n - LINE_TERMS}) = {_with_unit(_fmt(s), y_unit)}")
+        print(f"  R^2 = 1 - SSE / Syy = 1 - {_fmt(sse)} / {_fmt(syy)} = {r2:.{STAT_DECIMALS}f}  (the share "
+              "of the variation of y explained by the line)")
+    return LineFit(b0, b1, n, xbar, ybar, sxx, sxy, syy, sse, s, r2, fitted, residuals, xs)
+
+
+def _line(fit, inference: bool = False) -> LineFit:
+    """The result of fit_line; with ``inference`` (a test or an interval), refused in words when every point
+    lies on the line (s = 0: the standard errors are 0; corrections of 2026-11-28, code review C1)."""
+    if not isinstance(fit, LineFit):
+        raise StatlibError("give the result of sl.fit_line, for example line = sl.fit_line(x, y, show=False)")
+    if inference and fit.sse <= PERFECT_FIT * fit.syy:
+        raise StatlibError("every point lies on the line (s = 0): the standard errors are 0, so no test or "
+                           "interval is defined; check the data")
+    return fit
+
+
+def _estimate_decimals(se: float) -> int:
+    """Decimals of an estimate in the regression table: STAT_DECIMALS, or more when its SE needs them to show
+    SE_DIGITS significant digits."""
+    if se <= 0 or not math.isfinite(se):
+        return STAT_DECIMALS
+    return max(STAT_DECIMALS, SE_DIGITS - 1 - math.floor(math.log10(se)))
+
+
+def regression_table(fit: LineFit, conf: float = DEFAULT_CONFIDENCE, show: bool = True) -> RegressionTable:
+    """Inference on the line of ``fit_line`` under the model Y = beta_0 + beta_1 x + e, e independent and
+    normal with mean 0 and SD sigma (Ross 9.3-9.4; Devore 12.3): SE(b1) = s / sqrt(Sxx), SE(b0) = s sqrt(1/n
+    + x-bar^2 / Sxx); t = estimate / SE for H0: coefficient = 0, on n - 2 degrees of freedom; the conf
+    intervals estimate +- t_(alpha/2, n - 2) SE. The analysis of variance (seen, Session 27): SSR = Syy -
+    SSE on 1 df, F = SSR / (SSE / (n - 2)) = t^2 of the slope. Returns RegressionTable(rows, f, f_p, df), rows
+    a DataFrame with the index b0, b1. Session 24, notebook 16."""
+    fit = _line(fit, inference=True)
+    conf = _confidence(conf)
+    df = fit.n - LINE_TERMS
+    se_b1 = fit.s / math.sqrt(fit.sxx)
+    se_b0 = fit.s * math.sqrt(1.0 / fit.n + fit.xbar ** 2 / fit.sxx)
+    crit = _upper("t", (1.0 - conf) / 2.0, df)
+    names, records = ("b0", "b1"), []
+    for estimate, se in ((fit.b0, se_b0), (fit.b1, se_b1)):
+        t = estimate / se
+        p = float(min(1.0, 2.0 * _stats.t.sf(abs(t), df)))
+        records.append({"estimate": estimate, "SE": se, "t": t, "p-value": p, "lower": estimate - crit * se,
+                        "upper": estimate + crit * se})
+    rows = pd.DataFrame(records, index=list(names))
+    ssr = fit.syy - fit.sse
+    mse = fit.sse / df
+    f = ssr / mse
+    f_p = float(_stats.f.sf(f, 1, df))
+    if show:
+        level = _level_words(conf)
+        print(f"  regression table: n = {fit.n}, n - 2 = {df} degrees of freedom; t_({_fmt((1 - conf) / 2)}, "
+              f"{df}) = {crit:.{TABLE_DECIMALS}f}")
+        for name, words in zip(names, ("b0 (intercept)", "b1 (slope)"), strict=True):
+            row = rows.loc[name]
+            d = _estimate_decimals(row["SE"])
+            print(f"  {words:15s} estimate {row['estimate']:.{d}f}   SE {_fmt(row['SE'])}   t = "
+                  f"{_fmt(row['t'])}   p-value {_p_text(row['p-value'])}   {level} interval "
+                  f"[{row['lower']:.{d}f}, {row['upper']:.{d}f}]")
+        print(f"  SE(b1) = s / sqrt(Sxx) = {_fmt(fit.s)} / sqrt({_fmt(fit.sxx)});  SE(b0) = s sqrt(1/n + "
+              "x-bar^2 / Sxx);  t = estimate / SE tests H0: coefficient = 0")
+        print(f"  s = {_fmt(fit.s)}, R^2 = {fit.r2:.{STAT_DECIMALS}f}; the interval: estimate +- "
+              f"t_({_fmt((1 - conf) / 2)}, {df}) SE")
+        print(f"  analysis of variance (seen; Session 27): SSR = Syy - SSE = {_fmt(ssr)} on 1 df, SSE = "
+              f"{_fmt(fit.sse)} on {df} df; F = SSR / (SSE / {df}) = {_fmt(f)} = t^2 of the slope; p-value "
+              f"{_p_text(f_p)}")
+    return RegressionTable(rows, f, f_p, df)
+
+
+def predict(fit: LineFit, x0: float, conf: float = DEFAULT_CONFIDENCE, kind: str = "mean",
+            show: bool = True) -> Interval:
+    """The fitted value y-hat = b0 + b1 x0 and its interval (Ross 9.4.3-9.4.4; Devore 12.4): for the MEAN
+    response at x0 (kind="mean"), y-hat +- t s sqrt(1/n + (x0 - x-bar)^2 / Sxx); for ONE NEW reading at x0
+    (kind="new", the prediction interval), y-hat +- t s sqrt(1 + 1/n + (x0 - x-bar)^2 / Sxx), wider because a
+    new reading also varies by s. t = t_(alpha/2, n - 2). Both formulas are printed; a warning when x0 is
+    outside the x range of the data (extrapolation). Returns Interval. Session 24, notebook 16."""
+    fit = _line(fit, inference=True)
+    conf = _confidence(conf)
+    if kind not in PREDICT_KINDS:
+        raise StatlibError(f"kind must be \"mean\" (the mean response at x0) or \"new\" (one new reading), "
+                           f"got {kind!r}")
+    x0 = _finite("x0", x0)
+    df = fit.n - LINE_TERMS
+    crit = _upper("t", (1.0 - conf) / 2.0, df)
+    yhat = fit.b0 + fit.b1 * x0
+    lead = 1.0 / fit.n + (x0 - fit.xbar) ** 2 / fit.sxx
+    margins = {"mean": crit * fit.s * math.sqrt(lead), "new": crit * fit.s * math.sqrt(1.0 + lead)}
+    margin = margins[kind]
+    if show:
+        print(f"  at x0 = {_fmt(x0)}: fitted value y-hat = b0 + b1 x0 = {_fmt(fit.b0)} + {_fmt(fit.b1)} x "
+              f"{_fmt(x0)} = {_fmt(yhat)}")
+        t_name = f"t_({_fmt((1 - conf) / 2)}, {df}) = {crit:.{TABLE_DECIMALS}f}"
+        print(f"  mean response: margin = t s sqrt(1/n + (x0 - x-bar)^2 / Sxx) = {_fmt(margins['mean'])}")
+        print(f"  one new reading: margin = t s sqrt(1 + 1/n + (x0 - x-bar)^2 / Sxx) = "
+              f"{_fmt(margins['new'])}  ({t_name}, s = {_fmt(fit.s)}, x-bar = {_fmt(fit.xbar)}, Sxx = "
+              f"{_fmt(fit.sxx)})")
+        decimals = _decimals_of(margin)
+        what = "the MEAN response" if kind == "mean" else "ONE NEW reading (prediction interval)"
+        print(f"  {_level_words(conf)} interval for {what} at x0 = {_fmt(x0)}: "
+              f"[{yhat - margin:.{decimals}f}, {yhat + margin:.{decimals}f}]")
+        low_x, high_x = float(fit.x.min()), float(fit.x.max())
+        if not low_x <= x0 <= high_x:
+            print(f"  warning: x0 = {_fmt(x0)} is outside the x values of the data ({_fmt(low_x)} to "
+                  f"{_fmt(high_x)}): extrapolation, a guess that the line still holds there")
+    return Interval(yhat, yhat - margin, yhat + margin, margin, crit, float(df), conf)
+
+
+def residual_plots(fit: LineFit, axes=None):
+    """Three pictures of the residuals of ``fit_line`` (Ross 9.6; Devore 13.1): against x, against the fitted
+    values, and their normal probability plot. A pattern (a curve, a growing spread) shows a model that is
+    wrong although R^2 may be high. ``axes``: three axes, or None (a new figure). Session 24, notebook 16."""
+    fit = _line(fit)
+    if axes is None:
+        import matplotlib.pyplot as plt
+        _, axes = plt.subplots(1, 3, figsize=(11, 3.2))
+    axes = list(np.ravel(axes))
+    if len(axes) != 3:
+        raise StatlibError("residual_plots needs three axes, for example fig, axes = plt.subplots(1, 3)")
+    for ax, values, label in ((axes[0], fit.x, "x"), (axes[1], fit.fitted, "fitted value y-hat")):
+        ax.plot(values, fit.residuals, "o", fillstyle="none")
+        ax.axhline(0.0, color="black", linewidth=1)
+        ax.set_xlabel(label)
+        ax.set_ylabel("residual e")
+    normal_plot(axes[2], fit.residuals)
+    axes[2].set_title("normal plot of the residuals")
+    return axes
+
+
+# --- Session 25, notebook 17: correlation ---------------------------------------------------------
+def correlation(x: ArrayLike, y: ArrayLike, show: bool = True) -> float:
+    """The sample correlation r = Sxy / sqrt(Sxx Syy) (Ross 2.6; Devore 12.5): LINEAR association, between -1
+    and 1, without units; r^2 = R^2 of the least-squares line. Prints Sxx, Syy, Sxy, r and r^2. Session 25,
+    notebook 17."""
+    xs, ys = _pairs(x, y)
+    sxx = float(((xs - xs.mean()) ** 2).sum())
+    syy = float(((ys - ys.mean()) ** 2).sum())
+    if sxx == 0 or syy == 0:
+        raise StatlibError("one of the two variables is constant (Sxx or Syy is 0): r is not defined")
+    sxy = float(((xs - xs.mean()) * (ys - ys.mean())).sum())
+    r = sxy / math.sqrt(sxx * syy)
+    if show:
+        print(f"  n = {xs.size}: Sxx = {_fmt(sxx)}, Syy = {_fmt(syy)}, Sxy = {_fmt(sxy)}")
+        print(f"  r = Sxy / sqrt(Sxx Syy) = {_fmt(sxy)} / sqrt({_fmt(sxx)} x {_fmt(syy)}) = "
+              f"{r:.{STAT_DECIMALS}f};  r^2 = {r * r:.{STAT_DECIMALS}f}")
+    return r
+
+
+def correlation_test(x: ArrayLike | None = None, y: ArrayLike | None = None, *, n: int | None = None,
+                     r: float | None = None, sxx: float | None = None, syy: float | None = None,
+                     sxy: float | None = None, alternative: str = TWO_SIDED, alpha: float = DEFAULT_ALPHA,
+                     show: bool = True) -> TestResult:
+    """The test of H0: rho = 0 for independent pairs from a bivariate normal population (Devore 12.5): t =
+    r sqrt(n - 2) / sqrt(1 - r^2) on n - 2 degrees of freedom, the same t as the slope's test of notebook 16
+    (Ross 9.5 shows r^2 = R^2). Give the data x, y; or n with r; or n with sxx, syy, sxy. Prints the five
+    steps (and the SDs of x and y with the data); returns TestResult. Session 25, notebook 17."""
+    alternative = _alternative(alternative)
+    alpha = _level(alpha)
+    sds = None
+    if x is not None or y is not None:
+        if any(v is not None for v in (n, r, sxx, syy, sxy)):
+            raise StatlibError("give the data x and y, or the summary numbers (n with r, or n with sxx, syy, "
+                               "sxy), not both")
+        if x is None or y is None:
+            raise StatlibError("give both x and y")
+        xs, ys = _pairs(x, y)
+        n = xs.size
+        r = correlation(xs, ys, show=False)
+        sds = (float(xs.std(ddof=1)), float(ys.std(ddof=1)))
+    else:
+        if n is None:
+            raise StatlibError("give the data x and y, or n with r, or n with sxx, syy and sxy")
+        n = _whole("n", n, MIN_LINE_POINTS)
+        if r is not None:
+            if any(v is not None for v in (sxx, syy, sxy)):
+                raise StatlibError("give r, or sxx, syy and sxy, not both")
+            r = _finite("r", r)
+        else:
+            if any(v is None for v in (sxx, syy, sxy)):
+                raise StatlibError("give n with r, or n with all three sums sxx, syy and sxy")
+            sxx, syy = _positive("sxx", sxx), _positive("syy", syy)
+            r = _finite("sxy", sxy) / math.sqrt(sxx * syy)
+    if not -1.0 < r < 1.0:
+        raise StatlibError(f"r must lie strictly between -1 and 1 for this test, got {_fmt(r)} (r = 1 or -1: "
+                           "every point on a line, t is infinite)")
+    df = n - LINE_TERMS
+    t = r * math.sqrt(df) / math.sqrt(1.0 - r * r)
+    p_value = _p_value(t, _stats.t(df), alternative)
+    crit = _tail_critical("t", alpha, alternative, df)
+    reject = _decide(p_value, alpha)
+    if show:
+        if sds is not None:
+            print(f"  n = {n} pairs; s_x = {_fmt(sds[0])}, s_y = {_fmt(sds[1])}; r = {r:.{STAT_DECIMALS}f}")
+        _print_test(_h1("rho", 0.0, alternative),
+                    f"t = r sqrt(n - 2) / sqrt(1 - r^2) = {r:.{STAT_DECIMALS}f} x sqrt({df}) / sqrt(1 - "
+                    f"{r:.{STAT_DECIMALS}f}^2) = {t:.{STAT_DECIMALS}f}",
+                    f"if H0 holds (independent pairs, normal), t has the t distribution with {df} degrees of "
+                    "freedom", p_value, f"reject when {_rejection_region('t', crit, alternative)}", reject,
+                    alpha)
+    return TestResult(t, p_value, crit, reject, alternative, df)
+
+
+# --- Session 26, notebook 18: chi-square tests ----------------------------------------------------
+def _counts(values, name: str) -> np.ndarray:
+    """Counts: whole numbers, 0 or more (refused in words otherwise)."""
+    _no_text(values, name)
+    array = _numbers(values, name)
+    if np.any(array < 0) or not np.all(array == np.round(array)):
+        raise StatlibError(f"{name} must be counts: whole numbers, 0 or more")
+    return array
+
+
+def _class_labels(labels, size: int) -> list[str]:
+    if labels is None:
+        return [str(k) for k in range(size)]
+    labels = [str(label) for label in labels]
+    if len(labels) != size:
+        raise StatlibError(f"one label per class: {size} classes, {len(labels)} labels")
+    return labels
+
+
+def _small_expected(labels: list[str], expected: np.ndarray, minimum: float) -> list[str]:
+    return [f"{label} (E = {_t(e)})" for label, e in zip(labels, expected, strict=True) if e < minimum]
+
+
+def chisq_gof(observed, probs=None, expected=None, estimated: int = 0, alpha: float = DEFAULT_ALPHA,
+              labels=None, show: bool = True) -> GofResult:
+    """The chi-square goodness-of-fit test (Ross 11.2-11.3; Devore 14.1-14.2): chi^2 = sum (O - E)^2 / E with
+    E = n p (``probs``, adding to 1) or the expected counts given (``expected``, adding to n: the last class
+    takes the whole upper tail); under H0 about chi-square with k - 1 - estimated degrees of freedom
+    (``estimated``: the parameters estimated from the data). Every E should be at least MIN_EXPECTED_COUNT: a
+    warning names each smaller one (pooling is never done silently: ``pool_cells``). Prints the table O, E,
+    (O - E)^2/E and the five steps; returns GofResult. Session 26, notebook 18."""
+    alpha = _level(alpha)
+    o = _counts(observed, "observed")
+    if labels is None and isinstance(observed, pd.Series):
+        labels = list(observed.index)
+    labels = _class_labels(labels, o.size)
+    if (probs is None) == (expected is None):
+        raise StatlibError("give probs (the model's probabilities) or expected (the expected counts), one "
+                           "of the two")
+    n = float(o.sum())
+    if n == 0:
+        raise StatlibError("the observed counts add to 0: there is nothing to test")
+    if probs is not None:
+        _no_text(probs, "probs")
+        p = _probabilities(probs, "probs")
+        if p.size != o.size:
+            raise StatlibError(f"one probability per class: {o.size} classes, {p.size} probabilities")
+        if abs(p.sum() - 1.0) > PROBABILITY_TOLERANCE:
+            raise StatlibError(f"the probabilities must add to 1, they add to {p.sum():g}")
+        e = n * p
+    else:
+        _no_text(expected, "expected")
+        e = _numbers(expected, "expected")
+        if e.size != o.size:
+            raise StatlibError(f"one expected count per class: {o.size} observed, {e.size} expected")
+        if abs(e.sum() - n) > PROBABILITY_TOLERANCE * max(n, 1.0) + WHOLE_TOLERANCE:
+            raise StatlibError(f"the expected counts add to {_fmt(e.sum())} but the observed to {_fmt(n)}: "
+                               "the last class must take the whole upper tail, n P(X >= k)")
+    if np.any(e <= 0):
+        raise StatlibError("an expected count is 0 (or negative): that class cannot be in the test; join it "
+                           "to its neighbour")
+    estimated = _whole("estimated", estimated, 0)
+    df = o.size - 1 - estimated
+    if df < 1:
+        raise StatlibError(f"{o.size} classes and {estimated} estimated parameter(s) leave {df} degrees of "
+                           "freedom: too few classes for a test")
+    parts = (o - e) ** 2 / e
+    statistic = float(parts.sum())
+    p_value = float(_stats.chi2.sf(statistic, df))
+    crit = _upper("chi2", alpha, df)
+    reject = _decide(p_value, alpha)
+    table = pd.DataFrame({"O": o, "E": e, "(O - E)^2/E": parts}, index=labels)
+    if show:
+        shown = table.copy()
+        shown.loc[TOTAL] = [o.sum(), e.sum(), statistic]
+        print(shown.to_string(float_format=_t))
+        small = _small_expected(labels, e, MIN_EXPECTED_COUNT)
+        if small:
+            print(f"  warning: expected counts below {MIN_EXPECTED_COUNT}: {', '.join(small)}; pool the "
+                  "classes first (sl.pool_cells), by a rule fixed before the test")
+        estimated_words = f" - {estimated} estimated" if estimated else ""
+        _print_test("H0: the model fits (the class probabilities are those of the model), H1: it does not",
+                    f"chi^2 = sum (O - E)^2 / E = {statistic:.{STAT_DECIMALS}f}",
+                    f"if H0 holds, chi^2 is about chi-square with k - 1{estimated_words} = {df} degrees of "
+                    "freedom", p_value,
+                    f"reject when chi^2 > chi-square_({_fmt(alpha)}, {df}) = {crit:.{TABLE_DECIMALS}f}",
+                    reject, alpha)
+    return GofResult(statistic, df, p_value, crit, reject, table)
+
+
+def _class_start(label: str) -> str:
+    return label.split(" or ")[0]
+
+
+def _counted(label: str) -> bool:
+    """Is the label a count class ("3", "11 or more")? Only those take "or more" / "or fewer" when pooled;
+    word labels ("Mon") are joined with "+" (corrections of 2026-11-28, code review C6)."""
+    return _class_start(label).strip().lstrip("-").isdigit()
+
+
+def _pooled_label(kept: str, joined: str, words: str, upper: bool) -> str:
+    if _counted(kept) and _counted(joined):
+        return f"{_class_start(kept)} {words}"
+    return f"{kept} + {joined}" if upper else f"{joined} + {kept}"
+
+
+def pool_cells(observed, expected, labels=None, min_expected: float = MIN_EXPECTED_COUNT,
+               show: bool = True) -> tuple[np.ndarray, np.ndarray, list[str]]:
+    """The course's pooling rule for a goodness-of-fit test (Devore 14.2: every E at least 5), fixed before
+    the test is seen: from the UPPER end, join the last class to its neighbour while its expected count is
+    below ``min_expected``; then the same from the LOWER end. The joined classes are labelled "11 or more" and
+    "1 or fewer" (classes with word labels are joined as "Wed + Thu"). Prints the pooling; returns
+    (observed, expected, labels). Session 26, notebook 18."""
+    o = list(_counts(observed, "observed"))
+    _no_text(expected, "expected")
+    e = list(_numbers(expected, "expected"))
+    if len(e) != len(o):
+        raise StatlibError(f"one expected count per class: {len(o)} observed, {len(e)} expected")
+    if labels is None and isinstance(observed, pd.Series):
+        labels = list(observed.index)
+    names = _class_labels(labels, len(o))
+    minimum = _positive("min_expected", min_expected)
+    joined = []
+    while len(e) > 1 and e[-1] < minimum:
+        last_o, last_e = o.pop(), e.pop()
+        o[-1] += last_o
+        e[-1] += last_e
+        joined.append(names.pop())
+        names[-1] = _pooled_label(names[-1], joined[-1], MORE, upper=True)
+    while len(e) > 1 and e[0] < minimum:
+        first_o, first_e = o.pop(0), e.pop(0)
+        o[0] += first_o
+        e[0] += first_e
+        joined.append(names.pop(0))
+        names[0] = _pooled_label(names[0], joined[-1], FEWER, upper=False)
+    if len(e) < MIN_CATEGORIES:
+        raise StatlibError("after pooling only one class is left: too few classes for a test")
+    if show:
+        if joined:
+            print(f"  pooled (every E at least {_fmt(minimum)}): {len(names)} classes: {', '.join(names)}")
+        else:
+            print(f"  nothing to pool: every E is at least {_fmt(minimum)} ({len(names)} classes)")
+        print("  E: " + ", ".join(f"{name} {_t(value)}" for name, value in zip(names, e, strict=True)))
+    return np.array(o), np.array(e), names
+
+
+def chisq_independence(table, alpha: float = DEFAULT_ALPHA, show: bool = True) -> GofResult:
+    """The chi-square test of independence in an r x c contingency table of counts (Ross 11.4; Devore 14.3):
+    E = row total x column total / n; chi^2 = sum (O - E)^2 / E on (r - 1)(c - 1) degrees of freedom; no
+    continuity correction (the course's rule). Accepts a DataFrame (pd.crosstab, without margins) or a 2-D
+    list. Prints the margins, E, the contributions and the five steps; returns GofResult, its ``table`` the
+    expected counts. Session 26, notebook 18."""
+    alpha = _level(alpha)
+    if not isinstance(table, pd.DataFrame):
+        try:
+            cells = np.asarray(table, dtype=object)
+        except (TypeError, ValueError):
+            cells = np.asarray(None, dtype=object)
+        if cells.ndim != 2:
+            raise StatlibError("the table must be a two-way table of counts (rows and columns): a DataFrame "
+                               "such as pd.crosstab(a, b), or a list of rows of the same length")
+        table = pd.DataFrame(cells)
+    frame = table
+    try:
+        counts = frame.to_numpy(dtype=float)
+    except (TypeError, ValueError):
+        raise StatlibError("the table must hold counts (numbers)") from None
+    if counts.ndim != 2 or min(counts.shape) < MIN_CATEGORIES:
+        raise StatlibError(f"a contingency table needs at least {MIN_CATEGORIES} rows and {MIN_CATEGORIES} "
+                           f"columns, got the shape {counts.shape}")
+    if not np.all(np.isfinite(counts)) or np.any(counts < 0) or not np.all(counts == np.round(counts)):
+        raise StatlibError("the table must hold counts: whole numbers, 0 or more")
+    if _has_margins(frame, counts):
+        raise StatlibError("the table holds its margins (a row or column 'All' or 'total'): give the counts "
+                           "only, for example pd.crosstab(a, b) without margins=True")
+    rows, cols = counts.sum(axis=1), counts.sum(axis=0)
+    if np.any(rows == 0) or np.any(cols == 0):
+        raise StatlibError("a row or a column of the table is all 0 (a zero margin): leave it out")
+    n = float(counts.sum())
+    e = np.outer(rows, cols) / n
+    parts = (counts - e) ** 2 / e
+    statistic = float(parts.sum())
+    df = (counts.shape[0] - 1) * (counts.shape[1] - 1)
+    p_value = float(_stats.chi2.sf(statistic, df))
+    crit = _upper("chi2", alpha, df)
+    reject = _decide(p_value, alpha)
+    expected = pd.DataFrame(e, index=frame.index, columns=frame.columns)
+    if show:
+        shown = frame.astype(float).copy()
+        shown[TOTAL] = rows
+        shown.loc[TOTAL] = [*cols, n]
+        print("  observed O, with the margins:")
+        print(shown.to_string(float_format=_t))
+        print("  expected E = row total x column total / n:")
+        print(expected.to_string(float_format=_t))
+        print("  contributions (O - E)^2 / E:")
+        print(pd.DataFrame(parts, index=frame.index, columns=frame.columns).to_string(float_format=_t))
+        small = int((e < MIN_EXPECTED_COUNT).sum())
+        if small:
+            print(f"  warning: {small} expected count(s) below {MIN_EXPECTED_COUNT}: the chi-square "
+                  "approximation is poor")
+        _print_test("H0: the two variables are independent, H1: they are not",
+                    f"chi^2 = sum (O - E)^2 / E = {statistic:.{STAT_DECIMALS}f} (no continuity correction)",
+                    f"if H0 holds, chi^2 is about chi-square with (r - 1)(c - 1) = {df} degrees of freedom",
+                    p_value,
+                    f"reject when chi^2 > chi-square_({_fmt(alpha)}, {df}) = {crit:.{TABLE_DECIMALS}f}",
+                    reject, alpha)
+    return GofResult(statistic, df, p_value, crit, reject, expected)
+
+
+# --- Session 27, notebook 19: one-way ANOVA -------------------------------------------------------
+def f_dist(d1: float, d2: float):
+    """The F distribution with d1 (numerator) and d2 (denominator) degrees of freedom: the distribution of a
+    ratio of two independent chi-square variables, each divided by its df (Ross 5.8.3; Devore 10.1, Table
+    A.9). A frozen scipy distribution. Session 27, notebook 19."""
+    return _stats.f(_df(d1), _df(d2))
+
+
+def _whole_float(value):
+    """5.0 read as 5 (a size typed with a point); anything else unchanged, for _whole to accept or refuse in
+    words (text such as "5" or "five", None: corrections of 2026-11-28, code review C3)."""
+    if isinstance(value, (float, np.floating)) and float(value).is_integer():
+        return int(value)
+    return value
+
+
+def _groups_from(groups, labels, summary):
+    """The groups (or the summary numbers) of anova_oneway, as (labels, n, means, sds)."""
+    if summary is not None:
+        if groups:
+            raise StatlibError("give the groups, or summary=(n, means, sds), not both")
+        if not (isinstance(summary, (list, tuple)) and len(summary) == 3):
+            raise StatlibError("summary must be (n, means, sds): the size of each group (or one size for "
+                               "all), the means and the SDs")
+        sizes, means, sds = summary
+        means, sds = _numbers(means, "means"), _numbers(sds, "sds")
+        sizes = [sizes] * means.size if np.ndim(sizes) == 0 else list(sizes)
+        sizes = np.array([_whole("n", _whole_float(size), MIN_SD_SAMPLE) for size in sizes])
+        if not sizes.size == means.size == sds.size:
+            raise StatlibError("summary: one n, one mean and one SD per group")
+        if np.any(sds < 0):
+            raise StatlibError("an SD cannot be negative")
+        names = _class_labels(labels, means.size) if labels is not None else [
+            f"group {k + 1}" for k in range(means.size)]
+        return names, sizes, means, sds, None
+    if len(groups) == 1 and hasattr(groups[0], "groups") and hasattr(groups[0], "obj"):
+        grouped = groups[0]                                      # df.groupby(...)[column]
+        names = [str(key) for key in grouped.groups]
+        samples = [_sample(values, f"group {key}") for key, values in grouped]
+    else:
+        samples = [_sample(values, f"group {k + 1}") for k, values in enumerate(groups)]
+        names = _class_labels(labels, len(samples)) if labels is not None else [
+            str(values.name) if getattr(values, "name", None) is not None else f"group {k + 1}"
+            for k, values in enumerate(groups)]
+    if len(samples) < MIN_GROUPS:
+        raise StatlibError(f"one-way ANOVA compares at least {MIN_GROUPS} groups, got {len(samples)}")
+    small = [name for name, values in zip(names, samples, strict=True) if values.size < MIN_SD_SAMPLE]
+    if small:
+        raise StatlibError(f"every group needs at least {MIN_SD_SAMPLE} values (a group of 1 has no SD): "
+                           f"{', '.join(small)}")
+    sizes = np.array([values.size for values in samples])
+    means = np.array([values.mean() for values in samples])
+    sds = np.array([values.std(ddof=1) for values in samples])
+    return names, sizes, means, sds, samples
+
+
+def anova_oneway(*groups, labels=None, summary=None, alpha: float = DEFAULT_ALPHA,
+                 show: bool = True) -> AnovaResult:
+    """One-way analysis of variance of k groups (Ross 10.3 for equal sizes; Devore 10.1, whose names the
+    course uses): SSTr = sum n_i (x-bar_i - x-double-bar)^2 on k - 1 df; SSE = sum (n_i - 1) s_i^2 on N - k
+    df; SST = SSTr + SSE; MSTr = SSTr / (k - 1), MSE = SSE / (N - k); F = MSTr / MSE, F distribution with
+    (k - 1, N - k) df under H0 (all means equal); reject for a large F (upper tail). The groups as separate
+    lists, or one pandas grouping (df.groupby("g")["x"]), or ``summary=(n, means, sds)``. Prints the means,
+    SDs, the ANOVA table and the condition of equal variances (largest SD / smallest SD). Session 27, notebook
+    19."""
+    alpha = _level(alpha)
+    names, sizes, means, sds, _ = _groups_from(groups, labels, summary)
+    if len(names) < MIN_GROUPS:
+        raise StatlibError(f"one-way ANOVA compares at least {MIN_GROUPS} groups, got {len(names)}")
+    total = int(sizes.sum())
+    grand = float((sizes * means).sum() / total)
+    sstr = float((sizes * (means - grand) ** 2).sum())
+    sse = float(((sizes - 1) * sds ** 2).sum())
+    sst = sstr + sse
+    d1, d2 = len(names) - 1, total - len(names)
+    mstr, mse = sstr / d1, sse / d2
+    if mse == 0:
+        raise StatlibError("every group is constant (MSE = 0): F is not defined; check the data")
+    f = mstr / mse
+    p_value = float(_stats.f.sf(f, d1, d2))
+    crit = float(_stats.f.isf(alpha, d1, d2))
+    reject = _decide(p_value, alpha)
+    mean_series = pd.Series(means, index=names, name="mean")
+    if show:
+        print("  " + "; ".join(f"{name}: n = {size}, mean {_fmt(m)}, SD {_fmt(s)}"
+                               for name, size, m, s in zip(names, sizes, means, sds, strict=True)))
+        print(f"  grand mean x-double-bar = {_fmt(grand)} (N = {total})")
+        print(f"  {'source':12s}{'SS':>12s}{'df':>6s}{'MS':>12s}{'F':>10s}")
+        print(f"  {'treatments':12s}{_fmt(sstr):>12s}{d1:>6d}{_fmt(mstr):>12s}{_fmt(f):>10s}")
+        print(f"  {'error':12s}{_fmt(sse):>12s}{d2:>6d}{_fmt(mse):>12s}")
+        print(f"  {'total':12s}{_fmt(sst):>12s}{total - 1:>6d}")
+        _print_test("H0: all the group means are equal, H1: at least one differs",
+                    f"F = MSTr / MSE = {_fmt(mstr)} / {_fmt(mse)} = {f:.{STAT_DECIMALS}f}",
+                    f"if H0 holds, F has the F distribution with ({d1}, {d2}) degrees of freedom", p_value,
+                    f"reject when F > F_({_fmt(alpha)}, {d1}, {d2}) = {crit:.{TABLE_DECIMALS}f}", reject,
+                    alpha)
+        low, high = float(sds.min()), float(sds.max())
+        ratio = high / low if low > 0 else math.inf
+        print(f"  equal variances? largest SD / smallest SD = {_fmt(high)} / {_fmt(low)} = {_fmt(ratio)} "
+              "(the F test assumes equal SDs; a common rule of thumb asks for a ratio of at most "
+              f"{_fmt(SD_RATIO_RULE)})")
+    return AnovaResult(sstr, sse, sst, d1, d2, mstr, mse, f, p_value, crit, reject, mean_series)
+
+
+# --- Sessions 28-29, notebook 20: control charts and capability ------------------------------------
+def _range_constants(n: int, x: np.ndarray, cdf_shift: np.ndarray, pdf: np.ndarray, w: np.ndarray) -> tuple:
+    """d2 = E[R] and d3 = SD(R) of the range R of n standard normals, by numerical integration on fixed grids:
+    P(R <= w) = n * integral of phi(x) (Phi(x + w) - Phi(x))^(n - 1) dx; E[R] = integral of P(R > w) dw,
+    E[R^2] = integral of 2 w P(R > w) dw (the trapezoid rule in x, where the integrand vanishes at both ends;
+    Simpson's rule in w, which starts at 0)."""
+    from scipy import integrate
+
+    inner = np.clip(cdf_shift - cdf_shift[0], 0.0, 1.0) ** (n - 1)
+    below = n * np.trapezoid(pdf * inner, x, axis=1)
+    above = 1.0 - below
+    mean = float(integrate.simpson(above, x=w))
+    second = float(integrate.simpson(2.0 * w * above, x=w))
+    return mean, math.sqrt(second - mean ** 2)
+
+
+def _control_table() -> dict:
+    """{n: (d2, d3, c4)} for the subgroup sizes of CONSTANT_SIZES, computed at import (Ross 13.2-13.3, Table
+    13.1 for c(n); Devore 16.2-16.3: a_n, b_n, c_n): no number typed from a table."""
+    x = np.linspace(*RANGE_GRID)
+    w = np.linspace(*RANGE_W_GRID)
+    pdf = _stats.norm.pdf(x)
+    cdf_shift = _stats.norm.cdf(x[None, :] + w[:, None])         # row k: Phi(x + w_k); row 0: Phi(x)
+    table = {}
+    for n in CONSTANT_SIZES:
+        d2, d3 = _range_constants(n, x, cdf_shift, pdf, w)
+        c4 = math.sqrt(2.0 / (n - 1)) * math.exp(math.lgamma(n / 2.0) - math.lgamma((n - 1) / 2.0))
+        table[n] = (d2, d3, c4)
+    return table
+
+
+CONTROL_TABLE = MappingProxyType(_control_table())
+
+
+def _subgroup_size(n) -> int:
+    return _whole("n (the subgroup size)", n, CONSTANT_SIZES[0], CONSTANT_SIZES[-1])
+
+
+def control_constants(n: int, show: bool = True) -> ControlConstants:
+    """The control-chart constants for subgroups of n (2 to 10): d2 = E[R]/sigma and d3 = SD(R)/sigma of the
+    range of n normal values, c4 = E[S]/sigma (Ross 13.2-13.3: c(n), Table 13.1; Devore 16.2-16.3: b_n, c_n
+    and a_n). Computed at import by numerical integration and the gamma function, printed to four decimals
+    (the course's table prints three). Session 28, notebook 20."""
+    n = _subgroup_size(n)
+    d2, d3, c4 = CONTROL_TABLE[n]
+    if show:
+        print(f"  n = {n}: d2 = {d2:.{CONSTANT_DECIMALS}f} (E[R] / sigma; Devore's b_n), d3 = "
+              f"{d3:.{CONSTANT_DECIMALS}f} (SD(R) / sigma; Devore's c_n), c4 = {c4:.{CONSTANT_DECIMALS}f} "
+              "(E[S] / sigma; Devore's a_n, Ross's c(n))")
+    return ControlConstants(n, d2, d3, c4)
+
+
+def _subgroups(subgroups) -> tuple[np.ndarray, list | None]:
+    """Subgroups of equal size as a (k, n) array: a 2-D list or array, a DataFrame (one row per subgroup), or
+    a pandas grouping (df.groupby("subgroup")[column]); with a grouping also its keys (None otherwise). A
+    DataFrame with a column named like an identifier ("subgroup", "sample") is refused: it would be charted
+    as a measurement (corrections of 2026-11-28, code review C4)."""
+    keys = None
+    if isinstance(subgroups, pd.DataFrame):
+        named = [str(name) for name in subgroups.columns
+                 if any(word in str(name).lower() for word in ID_COLUMN_WORDS)]
+        if named:
+            raise StatlibError(f"the column(s) {', '.join(named)} look like subgroup numbers, not "
+                               "measurements: give the measurement columns only (one row per subgroup), or "
+                               "df.groupby(\"subgroup\")[column]")
+    if hasattr(subgroups, "groups") and hasattr(subgroups, "obj"):
+        keys = list(subgroups.groups)
+        rows = [_sample(values, f"subgroup {key}") for key, values in subgroups]
+        sizes = {row.size for row in rows}
+        if len(sizes) != 1:
+            raise StatlibError(f"the subgroups must all have the same size, got the sizes {sorted(sizes)}")
+        array = np.array(rows)
+    else:
+        try:
+            array = np.asarray(subgroups, dtype=float)
+        except (TypeError, ValueError):
+            raise StatlibError("subgroups must be numbers: a table with one row per subgroup, all of the "
+                               "same size, or df.groupby(\"subgroup\")[column]") from None
+    if array.ndim != 2:
+        raise StatlibError("subgroups must be a table with one row per subgroup (all of the same size), or "
+                           "df.groupby(\"subgroup\")[column]")
+    if not np.all(np.isfinite(array)):
+        raise StatlibError("the subgroups contain a missing or infinite value")
+    _subgroup_size(array.shape[1])
+    if array.shape[0] < MIN_GROUPS:
+        raise StatlibError(f"a chart needs at least {MIN_GROUPS} subgroups, got {array.shape[0]}")
+    return array, keys
+
+
+def _phase1(phase1, count: int) -> int:
+    if phase1 is None:
+        return count
+    return _whole("phase1 (the number of first subgroups that set the limits)", phase1, MIN_GROUPS, count)
+
+
+def _beyond(values: np.ndarray, lcl: float, ucl: float) -> list:
+    return [int(k) + 1 for k in np.flatnonzero((values > ucl) | (values < lcl))]
+
+
+def _cut_at_zero(raw: float) -> float:
+    return max(0.0, raw)
+
+
+def _draw_chart(ax, values: np.ndarray, center: float, lcl: float, ucl: float, phase1: int, label: str,
+                signals: list) -> None:
+    number = np.arange(1, values.size + 1)
+    ax.plot(number, values, "o-", markersize=4)
+    for level, style in ((center, "-"), (lcl, "--"), (ucl, "--")):
+        ax.axhline(level, color="black", linestyle=style, linewidth=1)
+    if signals:
+        picked = np.array(signals) - 1
+        ax.plot(number[picked], values[picked], "o", color=CHART_SIGNAL_COLOR, markersize=9, fillstyle="none",
+                label="signal")
+        ax.legend(loc="upper left")
+    if phase1 < values.size:
+        ax.axvline(phase1 + 0.5, color="grey", linestyle=PHASE_LINE_STYLE)
+    ax.set_xlabel("subgroup")
+    ax.set_ylabel(label)
+
+
+def _chart_axes(ax, count: int):
+    if ax is None:
+        import matplotlib.pyplot as plt
+        _, ax = plt.subplots(count, 1, figsize=(7.0, 2.6 * count), sharex=True)
+    axes = list(np.ravel(ax)) if isinstance(ax, (list, tuple, np.ndarray)) else [ax]
+    if len(axes) != count:
+        raise StatlibError(f"this chart needs {count} axes, for example fig, axes = plt.subplots({count}, 1)")
+    return axes
+
+
+def _variable_chart(subgroups, phase1, ax, show: bool, spread: str) -> ChartResult:
+    data, keys = _subgroups(subgroups)
+    k, n = data.shape
+    phase1 = _phase1(phase1, k)
+    d2, d3, c4 = CONTROL_TABLE[n]
+    means = data.mean(axis=1)
+    if spread == "R":
+        spreads = data.max(axis=1) - data.min(axis=1)
+        unit_factor, sd_factor, name = d2, d3, "r-bar"
+    else:
+        spreads = data.std(axis=1, ddof=1)
+        unit_factor, sd_factor, name = c4, math.sqrt(1.0 - c4 ** 2), "s-bar"
+    center = float(means[:phase1].mean())
+    spread_bar = float(spreads[:phase1].mean())
+    sigma_hat = spread_bar / unit_factor
+    half = SPC_SIGMA_LIMITS * sigma_hat / math.sqrt(n)
+    lcl, ucl = center - half, center + half
+    raw_low = spread_bar - SPC_SIGMA_LIMITS * sd_factor * spread_bar / unit_factor
+    s_lcl = _cut_at_zero(raw_low)
+    s_ucl = spread_bar + SPC_SIGMA_LIMITS * sd_factor * spread_bar / unit_factor
+    signals, spread_signals = _beyond(means, lcl, ucl), _beyond(spreads, s_lcl, s_ucl)
+    if show:
+        d = _decimals_of(half)
+        constant = "d2" if spread == "R" else "c4"
+        print(f"  X-bar and {spread} chart: {k} subgroups of n = {n}; limits from subgroups 1-{phase1} "
+              "(Phase I)" + ("" if phase1 == k else f"; subgroups {phase1 + 1}-{k} checked against them "
+                                                    "(Phase II)"))
+        print(f"  x-double-bar = {center:.{d}f}, {name} = {spread_bar:.{d + 1}f}; {constant} = "
+              f"{unit_factor:.{CONSTANT_DECIMALS}f}" + (f", d3 = {d3:.{CONSTANT_DECIMALS}f}" if spread == "R"
+                                                         else "") + f" (n = {n})")
+        print(f"  sigma-hat = {name} / {constant} = {_fmt(sigma_hat)}")
+        print(f"  X-bar chart: x-double-bar +- 3 sigma-hat / sqrt(n) = {center:.{d}f} +- {half:.{d + 1}f}: "
+              f"LCL = {lcl:.{d}f}, UCL = {ucl:.{d}f}")
+        formula = "r-bar +- 3 d3 r-bar / d2" if spread == "R" else "s-bar +- 3 s-bar sqrt(1 - c4^2) / c4"
+        low_words = (f"LCL = {_fmt(s_lcl)}" if raw_low >= 0 else
+                     f"LCL = 0 (the formula gives {_fmt(raw_low)}: a spread cannot be negative)")
+        print(f"  {spread} chart: {formula}: UCL = {_fmt(s_ucl)}, {low_words}")
+        listed = ", ".join(f"{g}: {means[g - 1]:.{d}f}" for g in signals) or "none"
+        print(f"  signals on the X-bar chart (subgroup: mean): {listed}")
+        print(f"  signals on the {spread} chart: " + (", ".join(str(g) for g in spread_signals) or "none"))
+        if keys is not None and [str(key) for key in keys] != [str(g) for g in range(1, k + 1)]:
+            print(f"  (subgroup numbers count the groups in order from 1 to {k}; the grouping's keys run "
+                  f"from {keys[0]} to {keys[-1]})")
+    if ax is not None or show:
+        top, bottom = _chart_axes(ax, 2)
+        _draw_chart(top, means, center, lcl, ucl, phase1, "subgroup mean", signals)
+        _draw_chart(bottom, spreads, spread_bar, s_lcl, s_ucl, phase1, f"subgroup {spread}", spread_signals)
+    return ChartResult(center, lcl, ucl, spread_bar, s_lcl, s_ucl, signals, spread_signals)
+
+
+def xbar_r_chart(subgroups, *, phase1: int | None = None, ax=None, show: bool = True) -> ChartResult:
+    """The X-bar and R charts (Ross 13.2-13.3, who prefers S; Devore 16.2-16.3). Phase I: the limits from the
+    first ``phase1`` subgroups (all by default), sigma-hat = r-bar / d2; X-bar chart x-double-bar +- 3
+    sigma-hat / sqrt(n); R chart r-bar +- 3 d3 r-bar / d2, a negative LCL replaced by 0 (said). Phase II: the
+    other subgroups against those limits. Prints the limits and the signals (subgroup numbers from 1) and
+    draws both charts (on ``ax``, two axes, or a new figure). Session 28, notebook 20."""
+    return _variable_chart(subgroups, phase1, ax, show, "R")
+
+
+def xbar_s_chart(subgroups, *, phase1: int | None = None, ax=None, show: bool = True) -> ChartResult:
+    """The X-bar and s charts (Ross 13.3; Devore 16.3): sigma-hat = s-bar / c4; X-bar chart x-double-bar +- 3
+    s-bar / (c4 sqrt(n)); s chart s-bar +- 3 s-bar sqrt(1 - c4^2) / c4, a negative LCL replaced by 0. As
+    ``xbar_r_chart`` otherwise. Session 28 (seen), notebook 20."""
+    return _variable_chart(subgroups, phase1, ax, show, "s")
+
+
+def run_rules(values: ArrayLike, center: float) -> list[int]:
+    """The supplementary rule of Devore 16.2 (rule 3): RUN_LENGTH successive points on the same side of the
+    center line. Returns the subgroup numbers (from 1) at which such a run is complete (and every later point
+    that continues it); a point on the center line breaks a run. Session 28 (seen), notebook 20."""
+    points = _sample(values, "values")
+    center = _finite("center", center)
+    side = np.sign(points - center)
+    found, run = [], 0
+    for k, s in enumerate(side):
+        run = run + 1 if k > 0 and s != 0 and s == side[k - 1] else (1 if s != 0 else 0)
+        if run >= RUN_LENGTH:
+            found.append(k + 1)
+    return found
+
+
+def average_run_length(shift: float, *, sigma: float, n: int, show: bool = True) -> float:
+    """The average run length of an X-bar chart with 3-sigma limits after a shift of the mean (Ross 13.2;
+    Devore 16.2): with k = shift sqrt(n) / sigma, a subgroup mean falls outside the limits with probability
+    P = Phi(-3 + k) + Phi(-3 - k) (BOTH tails), and ARL = 1 / P subgroups (shift 0: P = 0.0027, ARL = 370.4).
+    Session 28, notebook 20."""
+    shift = _finite("shift", shift)
+    sigma = _sd_value("sigma", sigma)
+    n = _whole("n", n, 1)
+    k = shift * math.sqrt(n) / sigma
+    p = float(_stats.norm.cdf(-SPC_SIGMA_LIMITS + k) + _stats.norm.cdf(-SPC_SIGMA_LIMITS - k))
+    arl = 1.0 / p
+    if show:
+        near, far = _stats.norm.cdf(-SPC_SIGMA_LIMITS + k), _stats.norm.cdf(-SPC_SIGMA_LIMITS - k)
+        print(f"  k = shift sqrt(n) / sigma = {_fmt(shift)} x sqrt({n}) / {_fmt(sigma)} = "
+              f"{k:.{STAT_DECIMALS}f}")
+        print(f"  P(signal) = Phi(-3 + k) + Phi(-3 - k) = {near:.{STAT_DECIMALS}f} + "
+              f"{far:.{STAT_DECIMALS}f} = {p:.{STAT_DECIMALS}f}")
+        print(f"  ARL = 1 / P = {_fmt(arl)} subgroups")
+    return arl
+
+
+def _attribute_counts(counts, name: str) -> np.ndarray:
+    values = _counts(counts, name)
+    if values.size < MIN_GROUPS:
+        raise StatlibError(f"a chart needs at least {MIN_GROUPS} points, got {values.size}")
+    return values
+
+
+def _attribute_chart(values: np.ndarray, center: float, sd: float, phase1: int, ax, show: bool,
+                     words: dict) -> ChartResult:
+    raw_low = center - SPC_SIGMA_LIMITS * sd
+    lcl, ucl = _cut_at_zero(raw_low), center + SPC_SIGMA_LIMITS * sd
+    signals = _beyond(values, lcl, ucl)
+    if show:
+        print(f"  {words['title']}: {values.size} points; center from points 1-{phase1}")
+        print(f"  {words['center']} = {_fmt(center)}; limits {words['formula']}")
+        low_words = (f"LCL = {_fmt(lcl)}" if raw_low >= 0 else
+                     f"LCL = 0 (the formula gives {_fmt(raw_low)}: {words['negative']})")
+        print(f"  UCL = {_fmt(ucl)}, {low_words}")
+        listed = ", ".join(f"{g}: {_fmt(values[g - 1])}" for g in signals) or "none"
+        print(f"  signals ({words['point']}: value): {listed}")
+    if ax is not None or show:
+        axis = _chart_axes(ax, 1)[0]
+        _draw_chart(axis, values, center, lcl, ucl, phase1, words["axis"], signals)
+        axis.set_xlabel(words["point"])
+    return ChartResult(center, lcl, ucl, None, None, None, signals, [])
+
+
+def _defectives(defective, n) -> tuple[np.ndarray, int]:
+    counts = _attribute_counts(defective, "defective")
+    n = _whole("n (the items inspected in each sample)", n, 1)
+    if np.any(counts > n):
+        raise StatlibError(f"a count of defective items is above n = {n}: check the data")
+    return counts, n
+
+
+def _pbar(counts: np.ndarray, n: int, phase1: int) -> float:
+    """p-bar of the first phase1 samples; 0 or 1 refused in words: the limits would collapse onto the center
+    (corrections of 2026-11-28, mathematics review M15)."""
+    pbar = float(counts[:phase1].sum()) / (phase1 * n)
+    if pbar in (0.0, 1.0):
+        what = "no defective item" if pbar == 0.0 else "every item defective"
+        raise StatlibError(f"p-bar is {pbar:g} ({what} in Phase I): the chart's SD is 0 and its limits are "
+                           "not defined; inspect more items")
+    return pbar
+
+
+def p_chart(defective, n: int, *, phase1: int | None = None, ax=None, show: bool = True) -> ChartResult:
+    """The p chart of the share defective (Ross 13.4; Devore 16.4): p-bar = total defective / total inspected
+    (from the first ``phase1`` samples, all by default); limits p-bar +- 3 sqrt(p-bar (1 - p-bar) / n), a
+    negative LCL replaced by 0 (said). ``defective``: the defective items of each sample of n. Prints the
+    limits and the signals; draws the chart. Session 29, notebook 20."""
+    counts, n = _defectives(defective, n)
+    phase1 = _phase1(phase1, counts.size)
+    pbar = _pbar(counts, n, phase1)
+    return _attribute_chart(counts / n, pbar, math.sqrt(pbar * (1.0 - pbar) / n), phase1, ax, show, {
+        "title": f"p chart, samples of n = {n}", "center": "p-bar = total defective / total inspected",
+        "formula": "p-bar +- 3 sqrt(p-bar (1 - p-bar) / n)", "negative": "a share cannot be negative",
+        "point": "sample", "axis": "share defective"})
+
+
+def np_chart(defective, n: int, *, phase1: int | None = None, ax=None, show: bool = True) -> ChartResult:
+    """The np chart: the same chart as ``p_chart`` in counts, n p-bar +- 3 sqrt(n p-bar (1 - p-bar)) (Devore
+    16.4). Session 29 (seen), notebook 20."""
+    counts, n = _defectives(defective, n)
+    phase1 = _phase1(phase1, counts.size)
+    pbar = _pbar(counts, n, phase1)
+    return _attribute_chart(counts, n * pbar, math.sqrt(n * pbar * (1.0 - pbar)), phase1, ax, show, {
+        "title": f"np chart, samples of n = {n}", "center": "n p-bar", "formula": "n p-bar +- 3 sqrt(n p-bar "
+        "(1 - p-bar))", "negative": "a count cannot be negative", "point": "sample", "axis": "defective"})
+
+
+def c_chart(counts, *, phase1: int | None = None, ax=None, show: bool = True) -> ChartResult:
+    """The c chart of the number of defects (nonconformities) per unit, a Poisson count (Ross 13.5; Devore
+    16.4): c-bar +- 3 sqrt(c-bar), a negative LCL replaced by 0 (said). Session 29, notebook 20."""
+    values = _attribute_counts(counts, "counts")
+    phase1 = _phase1(phase1, values.size)
+    cbar = float(values[:phase1].mean())
+    if cbar == 0:
+        raise StatlibError("c-bar is 0 (no defect in Phase I): the chart's SD is 0 and its limits are not "
+                           "defined; inspect more units")
+    return _attribute_chart(values, cbar, math.sqrt(cbar), phase1, ax, show, {
+        "title": "c chart", "center": "c-bar = mean count per unit", "formula": "c-bar +- 3 sqrt(c-bar)",
+        "negative": "a count cannot be negative", "point": "unit", "axis": "defects per unit"})
+
+
+def capability(data: ArrayLike | None = None, *, mean: float | None = None, sd: float | None = None,
+               lsl: float, usl: float, show: bool = True) -> Capability:
+    """Process capability (Devore 16.1, its exercises; the NIST/SEMATECH e-Handbook, Section 6.1.6): Cp =
+    (USL - LSL) / (6 sigma) compares the tolerance with the spread; Cpk = min(USL - mu, mu - LSL) / (3 sigma)
+    also sees the centring; the share out of specification Phi((LSL - mu)/sigma) + Phi((mu - USL)/sigma)
+    holds only for a process IN CONTROL with NORMAL measurements (printed). Give the data (mu = x-bar, sigma =
+    s), or mean= and sd= (for example sigma-hat = r-bar / d2). Session 29, notebook 20."""
+    lsl, usl = _finite("lsl", lsl), _finite("usl", usl)
+    if lsl >= usl:
+        raise StatlibError(f"the lower specification limit must be below the upper one, got lsl = "
+                           f"{_fmt(lsl)}, usl = {_fmt(usl)}")
+    if data is not None:
+        if mean is not None or sd is not None:
+            raise StatlibError("give the data, or mean= and sd=, not both")
+        values = _sample(data, "data", MIN_SD_SAMPLE)
+        mean, sd = float(values.mean()), float(values.std(ddof=1))
+        source = f"from the {values.size} values: x-bar and s"
+    else:
+        if mean is None or sd is None:
+            raise StatlibError("give the data, or both mean= and sd=")
+        source = "given"
+    mean, sd = _finite("mean", mean), _sd_value("sd", sd)
+    cp = (usl - lsl) / (2 * SPC_SIGMA_LIMITS * sd)
+    cpk = min(usl - mean, mean - lsl) / (SPC_SIGMA_LIMITS * sd)
+    share = float(_stats.norm.cdf((lsl - mean) / sd) + _stats.norm.sf((usl - mean) / sd))
+    if show:
+        print(f"  specification [{_fmt(lsl)}, {_fmt(usl)}]; mean {_fmt(mean)}, sigma {_fmt(sd)} ({source})")
+        print(f"  Cp = (USL - LSL) / (6 sigma) = {_fmt(usl - lsl)} / (6 x {_fmt(sd)}) = "
+              f"{cp:.{STAT_DECIMALS}f}")
+        print(f"  Cpk = min(USL - mu, mu - LSL) / (3 sigma) = {_fmt(min(usl - mean, mean - lsl))} / (3 x "
+              f"{_fmt(sd)}) = {cpk:.{STAT_DECIMALS}f}")
+        if not lsl <= mean <= usl:
+            print("  the mean is outside the specification: Cpk is negative, and most items are out")
+        print(f"  share out of specification if normal: {_fmt(share)} ({_fmt(share * PER_MILLION)} per "
+              "million)")
+        print("  (Cp and Cpk need a process in control and normal data; Cp ignores the centring)")
+    return Capability(cp, cpk, share)
+
+
+# --- Session 30, notebook 21: the bootstrap --------------------------------------------------------
+def _statistic_of(statistic, samples: np.ndarray) -> np.ndarray:
+    """statistic applied to every row (one resample per row): with axis=1 if it takes it, row by row
+    otherwise; one number per row, refused in words otherwise."""
+    try:
+        values = np.asarray(statistic(samples, axis=1), dtype=float)
+    except TypeError:
+        values = None
+    except Exception as error:                  # any other failure, said in words (code review C3)
+        raise StatlibError(f"the statistic failed on the resamples ({type(error).__name__}: {error}); give a "
+                           "function of one array of numbers, for example np.mean or np.median") from None
+    if values is None:
+        try:
+            values = np.array([float(statistic(row)) for row in samples])
+        except (TypeError, ValueError):
+            raise StatlibError("statistic must give one number per sample, for example np.mean or "
+                               "np.median") from None
+        except Exception as error:              # ZeroDivisionError, IndexError, AttributeError, ...
+            raise StatlibError(f"the statistic failed on a resample ({type(error).__name__}: {error}); "
+                               "give a function of one array of numbers, for example np.mean or "
+                               "np.median") from None
+    if values.shape != (samples.shape[0],):
+        raise StatlibError("statistic must give one number per sample, for example np.mean or np.median")
+    return values
+
+
+def bootstrap(data: ArrayLike, statistic=np.mean, n_boot: int = DEFAULT_BOOTSTRAP,
+              conf: float = DEFAULT_CONFIDENCE, seed: int | None = None, rng=None,
+              show: bool = True) -> Bootstrap:
+    """The (nonparametric) bootstrap of a statistic (Ross 15.7: the bootstrap estimate of a mean square error;
+    Devore 6.1, 7.1, seen): n_boot resamples of the data, each of n values drawn WITH replacement; the
+    statistic of each (a bootstrap replicate); the bootstrap SE = the SD of the replicates; the percentile
+    interval = the middle conf share of the replicates (2.5 and 97.5 percentiles for 95 %). n_boot x n at
+    most MAX_SIMULATIONS. Simulated: another seed gives slightly different numbers. Session 30, notebook
+    21."""
+    values = _sample(data, "data", MIN_SD_SAMPLE)
+    n_boot = _whole("n_boot", n_boot, MIN_SD_SAMPLE)
+    conf = _confidence(conf)
+    if n_boot * values.size > MAX_SIMULATIONS:
+        raise StatlibError(f"n_boot x n = {n_boot * values.size:,} draws is more than {MAX_SIMULATIONS:,}: "
+                           f"use fewer resamples (n_boot at most {MAX_SIMULATIONS // values.size:,} for "
+                           f"{values.size} values)")
+    generator = _rng(seed, rng)
+    resamples = generator.choice(values, size=(n_boot, values.size), replace=True)
+    replicates = _statistic_of(statistic, resamples)
+    estimate = float(_statistic_of(statistic, values[None, :])[0])
+    se = float(replicates.std(ddof=1))
+    tail = PERCENT * (1.0 - conf) / 2.0
+    lower, upper = (float(v) for v in np.percentile(replicates, (tail, PERCENT - tail)))
+    if show:
+        name = getattr(statistic, "__name__", LAMBDA_NAME)
+        name = "the statistic" if name == LAMBDA_NAME else name
+        print(f"  bootstrap of {name}: {n_boot:,} resamples of the {values.size} values, drawn with "
+              "replacement (simulated)")
+        print(f"  estimate (the data) {_fmt(estimate)}; bootstrap SE (the SD of the replicates) {_fmt(se)}")
+        print(f"  {_level_words(conf)} percentile interval [{_fmt(lower)}, {_fmt(upper)}] (the {_fmt(tail)} "
+              f"and {_fmt(PERCENT - tail)} percentiles of the replicates)")
+        if np.all(values == values[0]):
+            print("  (the data are all equal: every resample is the same, so the SE is 0)")
+    return Bootstrap(estimate, se, lower, upper, replicates)
+
+
+def bootstrap_plot(ax: Axes, boot: Bootstrap) -> Axes:
+    """The histogram of the bootstrap replicates, with the estimate and the percentile interval (Session 30,
+    notebook 21)."""
+    if not isinstance(boot, Bootstrap):
+        raise StatlibError("give the result of sl.bootstrap")
+    ax.hist(boot.replicates, bins=BOOTSTRAP_BINS, edgecolor=BAR_EDGE)
+    ax.axvline(boot.estimate, color="black", label=f"estimate {_fmt(boot.estimate)}")
+    for end in (boot.lower, boot.upper):
+        ax.axvline(end, color=CHART_SIGNAL_COLOR, linestyle="--")
+    ax.set_xlabel("bootstrap replicate")
+    ax.set_ylabel("count")
+    ax.set_title(f"percentile interval [{_fmt(boot.lower)}, {_fmt(boot.upper)}], SE {_fmt(boot.se)}")
+    ax.legend()
+    return ax
+
+
+# ---------------------------------------------------------------------------
 # Checking an answer found by hand (plan, Section 3.13; copied from odelib and adapted)
 # ---------------------------------------------------------------------------
 CHECK_TOLERANCE = 1e-6          # relative tolerance of check() and check_interval()
@@ -3639,6 +4798,55 @@ MISTAKE_WITH_CORRECTION = "that is the value with the continuity correction; thi
 MISTAKE_WRONG_HALF = ("the half unit went the wrong way: P(X <= k) includes the bar of k, which runs up to "
                       "k + 0.5")
 MISTAKE_VARIANCE_INTERVAL = "that is the interval for sigma^2; for sigma take the square root of each end"
+# The typical mistakes of notebooks 16-21 (Block 4): no number in them (H0 and H1 are names), true for any
+# value typed
+MISTAKE_X_ON_Y = ("that is Sxy / Syy, the slope of the line of x on y; the line of y on x has the slope "
+                  "Sxy / Sxx")
+MISTAKE_R_FOR_R2 = ("that is r, the correlation; the share of the variation explained by the line is its "
+                    "square, R squared")
+MISTAKE_R2_FOR_R = ("that is r squared (R squared, the share explained by the line); r is its square root, "
+                    "with the sign of Sxy")
+MISTAKE_SLOPE_ZERO = ("that tests the slope against zero; here H0 states another slope: subtract that slope "
+                      "from the estimate before dividing by its SE")
+MISTAKE_MEAN_FOR_NEW = ("that is the interval for the MEAN response (the height of the line); ONE new "
+                        "reading also varies by s, so its interval has the extra 'one plus' inside the "
+                        "square root and is wider")
+MISTAKE_NEW_FOR_MEAN = ("that is the interval for ONE NEW reading (the prediction interval); the MEAN "
+                        "response has no extra 'one plus' inside the square root and is narrower")
+MISTAKE_DF_N_MINUS_2 = ("that uses n where the test of a correlation uses n minus two, the degrees of "
+                        "freedom of a fitted line: t = r sqrt(n - two) / sqrt(one - r squared)")
+MISTAKE_DIVIDE_BY_OBSERVED = ("that divides by the observed counts O; each term of chi-square divides by the "
+                              "EXPECTED count: (O - E) squared / E")
+MISTAKE_DF_CELLS = ("that uses as many degrees of freedom as classes; a goodness-of-fit test has the number "
+                    "of classes minus one (the counts add to n), and one less for each estimated parameter")
+MISTAKE_DF_NO_ESTIMATE = ("that forgets the estimated parameter: each parameter estimated from the data "
+                          "(here the mean) takes one more degree of freedom away")
+MISTAKE_YATES = ("that is the value with the continuity correction (Yates); the course's test of "
+                 "independence uses none: the sum of (O - E) squared / E")
+MISTAKE_SD_FOR_VAR = ("that uses the SDs where the variances are needed: SSE adds (n - one) times each SD "
+                      "squared")
+MISTAKE_RANGE_FOR_SIGMA = ("that uses the mean range r-bar as sigma; sigma-hat is r-bar divided by the range "
+                           "constant d of the table for the subgroup size")
+MISTAKE_ARL = "that is the probability P of a signal; the average run length is its reciprocal, ARL = one / P"
+MISTAKE_C_CHART = ("that uses c-bar where its square root is needed: the SD of a Poisson count is the square "
+                   "root of its mean, sqrt(c-bar)")
+MISTAKE_CP_FOR_CPK = ("that is Cp, which ignores the centring; Cpk divides the distance from the mean to the "
+                      "NEARER specification limit by three sigma")
+MISTAKE_CPK_FOR_CP = ("that is Cpk, which also sees the centring; Cp compares the whole tolerance USL - LSL "
+                      "with six sigma")
+MISTAKE_CI_FOR_PI_WIDTH = ("that is the margin for the MEAN response; one new reading needs the wider margin "
+                           "of the prediction interval")
+# Corrections of 2026-11-28 (beginner review B3, B10, B20): three more typical mistakes of notebooks 16-21
+MISTAKE_Z_FOR_T_LINE = ("that uses the normal's z; sigma is estimated by s here, so the value comes from the "
+                        "t distribution with n minus two degrees of freedom (a fitted line)")
+MISTAKE_T_SIGN = ("that has the wrong sign: t keeps the sign of the estimate minus the value of H0 (an "
+                  "estimate below that value gives a negative t)")
+MISTAKE_OTHER_CHART = ("that reads the X-bar chart drawn with the s chart (seen), whose limits come from "
+                       "s-bar; this question reads the worked example's X-bar chart, whose limits come "
+                       "from r-bar")
+MISTAKE_SERIES_FOR_PARALLEL = ("that is the reliability of a SERIES system (every unit must work); in "
+                               "parallel the system fails only if every unit fails: one minus the product of "
+                               "the failure probabilities")
 
 
 def _require_positive(name: str, value: float) -> float:
@@ -3939,7 +5147,7 @@ def solved(*results) -> bool:
 
 
 def check_interval(label: str, value, expected: tuple[float, float], tol: float = CHECK_TOLERANCE,
-                   atol: float = 0.0, mistakes=None) -> bool:
+                   atol: float = 0.0, mistakes=None, say_rounded: bool = False) -> bool:
     """Check an interval (lower, upper) found by hand; one line, True or False, the answer never shown.
 
     Both ends must be within the tolerance of ``check`` (``tol`` relative, ``atol`` absolute). The usual
@@ -3948,7 +5156,9 @@ def check_interval(label: str, value, expected: tuple[float, float], tol: float 
     finite numbers, lower first (StatlibError otherwise: a mistake of the notebook). ``mistakes``: a list of
     ((lower, upper), reply) pairs, the intervals the typical mistakes give, as in ``check`` (never a reply to
     an accepted interval, nor to ends that are the right ones rounded). A whole result of an sl function gets
-    the names of its ends (Block 3 review, B3).
+    the names of its ends (Block 3 review, B3). ``say_rounded=True`` (notebooks 16-21; corrections of
+    2026-11-28, mathematics review M14, beginner review B5): ends that are the right ones rounded too far get
+    "keep more digits", as ``check`` says for one number; the default keeps the replies of notebooks 12-15.
     """
     tol = _require_positive("tol", tol)
     atol = _require_atol(atol)
@@ -3991,6 +5201,10 @@ def check_interval(label: str, value, expected: tuple[float, float], tol: float 
         if close(got[0], wrong[0]) and close(got[1], wrong[1]):
             print(f"{label}: not yet ({reply})")
             return False
+    if say_rounded and rounded_ends:
+        print(f"{label}: not yet (your ends are the right ones rounded: keep more digits, as many as the "
+              "exercise asks, or type the expressions)")
+        return False
     in_percent = got[1] >= 1 and close(got[0] / PERCENT, want[0]) and close(got[1] / PERCENT, want[1])
     if 0 <= want[0] and want[1] <= 1 and in_percent:
         print(f"{label}: not yet (your ends look like percentages: a share or a probability is written "
@@ -4046,6 +5260,29 @@ ERROR_SYNONYMS = MappingProxyType({
     "none": ERROR_NONE, "right": ERROR_NONE, "correct": ERROR_NONE,
     "the decision is right": ERROR_NONE, "the decision is correct": ERROR_NONE,
     "no error at all": ERROR_NONE})
+# The methods of the course, for "choosing the method" (notebook 21, Block 4), and their other names
+METHOD_WORDS = ("t interval", "t test", "proportion test", "regression", "correlation test",
+                "chi-square goodness of fit", "chi-square independence", "one-way ANOVA", "control chart")
+METHOD_SYNONYMS = MappingProxyType({
+    "t confidence interval": "t interval", "confidence interval for a mean": "t interval",
+    "one-sample t test": "t test", "one sample t test": "t test", "t-test": "t test",
+    "test for a mean": "t test",
+    "z test for a proportion": "proportion test", "one-proportion z test": "proportion test",
+    "test for a proportion": "proportion test",
+    "linear regression": "regression", "least squares": "regression",
+    "simple linear regression": "regression",
+    "pearson correlation test": "correlation test", "test of correlation": "correlation test",
+    "correlation": "correlation test",
+    "goodness of fit": "chi-square goodness of fit", "goodness-of-fit test": "chi-square goodness of fit",
+    "chi-square goodness-of-fit test": "chi-square goodness of fit",
+    "chi-square test of goodness of fit": "chi-square goodness of fit",
+    "chi-square test of independence": "chi-square independence",
+    "test of independence": "chi-square independence", "independence test": "chi-square independence",
+    "contingency table test": "chi-square independence",
+    "anova": "one-way ANOVA", "one way anova": "one-way ANOVA", "analysis of variance": "one-way ANOVA",
+    "f test": "one-way ANOVA",
+    "control charts": "control chart", "x-bar chart": "control chart", "p chart": "control chart",
+    "c chart": "control chart"})
 
 
 WORD_PUNCTUATION = re.compile(r"[.,;:!?'\"`()]")
@@ -4330,6 +5567,11 @@ ARRAY_TO_NUMBER = ("only length-1 arrays", "only 0-dimensional arrays",
                    "only size-1 arrays")                # numpy's words when math.sqrt gets an array
 WORD_NAMES = {"true": "True", "false": "False", "none": "None"}
 ANSWER_WORDS = ("yes", "no")    # a word answer typed without quotes
+# Corrections of 2026-11-28 (beginner review B2): a decision or a method of notebooks 15-21 typed without
+# quotes; single words only (a name of two words is a SyntaxError, see DECISION_HINT_WORDS)
+ANSWER_NAMES = ("reject", "regression", "correlation", "anova", "goodness", "independence")
+UNQUOTED_WORDS = re.compile(r"^my_\w*\s*=\s*[A-Za-z][\w\s'-]*$")     # my_x = reject H0 (no quotes, no signs)
+COMMENT_SIGN = "#"              # the answer lines end with a comment: the hint reads the code before it
 COUNTING_NAMES = {"perm": "math.perm(62, 8)", "comb": "math.comb(40, 5)", "factorial": "math.factorial(5)",
                   "binomial": "math.comb(40, 5)", "choose": "math.comb(40, 5)"}
 GROUPBY_WORD = "GroupBy"         # np.var(groups) fails inside pandas: "GroupBy.var() got an unexpected ..."
@@ -4373,6 +5615,30 @@ def _syntax_hint(message: str) -> str | None:
     return None
 
 
+def _first_word(phrase: str) -> str:
+    """The first word of a phrase as `_word` reads it ("one-way ANOVA" -> "one", "don't reject" -> "dont")."""
+    words = _word(phrase).split()
+    return words[0] if words else ""
+
+
+# The first words of the decisions and the methods (final pass of Block 4, re-check N3): only a line that
+# starts with one of them gets the quote hint, so my_x = sqrt 2 keeps the hint about a missing bracket
+ANSWER_FIRST_WORDS = frozenset(_first_word(phrase) for phrase in (
+    *DECISION_WORDS, *DECISION_SYNONYMS, *METHOD_WORDS, *METHOD_SYNONYMS))
+
+
+def _word_hint(line: str) -> str | None:
+    """Words typed without quotes after my_... = (my_decision = reject H0, my_method_4 = one-way ANOVA): a
+    SyntaxError whose line is only words (corrections of 2026-11-28, beginner review B2). The trailing
+    comment of the answer line is ignored, and the first word must start a decision or a method (final
+    pass, re-check N1 and N3)."""
+    code = line.split(COMMENT_SIGN, 1)[0].strip()
+    if UNQUOTED_WORDS.match(code) and _first_word(code.split("=", 1)[1]) in ANSWER_FIRST_WORDS:
+        return (f"a word answer is typed in quotes: \"{DECISION_REJECT}\" or \"{DECISION_KEEP}\" for a "
+                "decision, a method of notebook 21 such as \"one-way ANOVA\".")
+    return None
+
+
 def hint_for(error: BaseException) -> str | None:
     """One sentence of advice for the errors a beginner meets most often, or None.
 
@@ -4381,7 +5647,7 @@ def hint_for(error: BaseException) -> str | None:
     """
     text = str(error)
     if isinstance(error, SyntaxError):                    # IndentationError is one of them
-        return _syntax_hint(error.msg or "")
+        return _word_hint(error.text or "") or _syntax_hint(error.msg or "")
     if isinstance(error, (StatlibError, DataFileError)):
         return None                                       # its message already says what to do
     if isinstance(error, KeyError):
@@ -4425,6 +5691,12 @@ def hint_for(error: BaseException) -> str | None:
             return (f"if the exercise asks for the word, write it in quotes: \"{small}\". (True and False, "
                     "with "
                     "a capital letter and no quotes, are Python's own yes and no.)")
+        if small in ANSWER_NAMES:
+            function = (f" If you meant the function, write sl.{small}(...) with sl. in front."
+                        if callable(globals().get(small)) else "")       # sl.correlation (re-check N3)
+            return (f"a word answer is typed in quotes: \"{name}\" (a decision: \"{DECISION_REJECT}\" or "
+                    f"\"{DECISION_KEEP}\"; a method: one of sl.METHOD_WORDS, for example "
+                    f"\"correlation test\").{function}")
         if small in WORD_NAMES and name != WORD_NAMES[small]:
             return f"write {WORD_NAMES[small]} (capital letter, no quotes)."
         if small in COUNTING_NAMES:

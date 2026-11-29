@@ -2,6 +2,101 @@
  "about": "Provenance of the MATH 205 data sets; written by the data build of the course.",
  "datasets": [
   {
+   "name": "attribute_qc_panels",
+   "title": "Scratches on 32 painted panels (generated: Poisson model stated)",
+   "discipline": "manufacturing quality",
+   "sessions": [
+    29
+   ],
+   "notebooks": [
+    "20"
+   ],
+   "short_citation": "generated for the course (binomial and Poisson models stated in the script)",
+   "citation": "generated for MATH 205 by datasets/generate/gen_attribute_qc.py",
+   "url": "",
+   "retrieved": "generated 2026-11-27 with numpy 2.5.5",
+   "licence": "generated for this course (CC0 1.0)",
+   "licence_checked": "made for the course",
+   "public": true,
+   "generator": "datasets/generate/gen_attribute_qc.py",
+   "seed": 20270705,
+   "parameters": {
+    "seed": 20270705,
+    "seed rule": "the first seed from 20270701 for which the 19 ordinary days' share defective lies within 0.5 binomial standard errors of 0.04, day 14 is the only day outside the p chart's limits, no ordinary day is outside the limits computed without day 14, the panels' mean lies within 0.5 standard errors (sqrt(2.5 / 32)) of 2.5, and no panel is above the c chart's upper limit",
+    "welds": "20 days, 250 welds inspected a day; binomial, share defective 0.04, except day 14: 0.1 (a new batch of welding wire)",
+    "panels": "32 painted panels; scratches Poisson with mean 2.5 per panel",
+    "order": "first the days, then the panels, from one random stream"
+   },
+   "numpy_version": "2.5.5",
+   "variables": [
+    {
+     "name": "panel",
+     "unit": "",
+     "description": "1-32, the panels in order"
+    },
+    {
+     "name": "scratches",
+     "unit": "",
+     "description": "scratches found on the panel"
+    }
+   ],
+   "changes": [
+    "none (generated). Poisson, mean 2.5 scratches per panel, 32 panels (drawn after the welds, from the same random stream). The seed is the first from 20270701 that meets the rule of the generator (stated in its parameters). Not data of any real factory or panel"
+   ],
+   "rows": 32,
+   "sha256": "2c89920571dc91399406c59b10702fcea0e6a18b2433fd108829fe4bf86006e4"
+  },
+  {
+   "name": "attribute_qc_welds",
+   "title": "Defective welds among 250 inspected on each of 20 days (generated: a special cause on day 14)",
+   "discipline": "manufacturing quality",
+   "sessions": [
+    29
+   ],
+   "notebooks": [
+    "20"
+   ],
+   "short_citation": "generated for the course (binomial and Poisson models stated in the script)",
+   "citation": "generated for MATH 205 by datasets/generate/gen_attribute_qc.py",
+   "url": "",
+   "retrieved": "generated 2026-11-27 with numpy 2.5.5",
+   "licence": "generated for this course (CC0 1.0)",
+   "licence_checked": "made for the course",
+   "public": true,
+   "generator": "datasets/generate/gen_attribute_qc.py",
+   "seed": 20270705,
+   "parameters": {
+    "seed": 20270705,
+    "seed rule": "the first seed from 20270701 for which the 19 ordinary days' share defective lies within 0.5 binomial standard errors of 0.04, day 14 is the only day outside the p chart's limits, no ordinary day is outside the limits computed without day 14, the panels' mean lies within 0.5 standard errors (sqrt(2.5 / 32)) of 2.5, and no panel is above the c chart's upper limit",
+    "welds": "20 days, 250 welds inspected a day; binomial, share defective 0.04, except day 14: 0.1 (a new batch of welding wire)",
+    "panels": "32 painted panels; scratches Poisson with mean 2.5 per panel",
+    "order": "first the days, then the panels, from one random stream"
+   },
+   "numpy_version": "2.5.5",
+   "variables": [
+    {
+     "name": "day",
+     "unit": "",
+     "description": "1-20, the days in order"
+    },
+    {
+     "name": "inspected",
+     "unit": "",
+     "description": "welds inspected that day"
+    },
+    {
+     "name": "defective",
+     "unit": "",
+     "description": "welds found defective among them"
+    }
+   ],
+   "changes": [
+    "none (generated). Binomial, 250 welds a day, share defective 0.04, except day 14: 0.1 (a new batch of welding wire, a special cause). The seed is the first from 20270701 that meets the rule of the generator (stated in its parameters). Not data of any real factory or weld"
+   ],
+   "rows": 20,
+   "sha256": "bac49ddb1a2d09e96346c7b24b4d2c684fe78e47526b2fdac9847ba3f290e8d6"
+  },
+  {
    "name": "clarke_v1_1946",
    "title": "Flying-bomb impacts in 576 squares of south London (Clarke, 1946)",
    "discipline": "history of statistics",
@@ -48,13 +143,15 @@
     7,
     13,
     17,
-    19
+    19,
+    30
    ],
    "notebooks": [
     "06",
     "11",
     "12",
-    "14"
+    "14",
+    "21"
    ],
    "short_citation": "generated for the course (lifetime models stated in the script)",
    "citation": "generated for MATH 205 by datasets/generate/gen_component_lifetimes.py",
@@ -98,6 +195,56 @@
    "sha256": "93931299a6b3eeb2580a096c14fdae1ecd7d66b491b457f5d5ac4d503e515fc3"
   },
   {
+   "name": "defects_by_shift",
+   "title": "400 defects by shift and type (generated: more dimension defects at night, stated)",
+   "discipline": "manufacturing quality",
+   "sessions": [
+    26
+   ],
+   "notebooks": [
+    "18"
+   ],
+   "short_citation": "generated for the course (multinomial shares stated in the script)",
+   "citation": "generated for MATH 205 by datasets/generate/gen_defects_by_shift.py",
+   "url": "",
+   "retrieved": "generated 2026-11-27 with numpy 2.5.5",
+   "licence": "generated for this course (CC0 1.0)",
+   "licence_checked": "made for the course",
+   "public": true,
+   "generator": "datasets/generate/gen_defects_by_shift.py",
+   "seed": 20270633,
+   "parameters": {
+    "seed": 20270633,
+    "seed rule": "the first seed from 20270601 whose three shifts' shares of dimension defects lie within 0.5 binomial standard errors of their model shares",
+    "defects of each shift": "day 150, evening 130, night 120",
+    "shares of the types": "day: scratch 0.40, dimension 0.25, porosity 0.20, assembly 0.15; evening: scratch 0.40, dimension 0.25, porosity 0.20, assembly 0.15; night: scratch 0.30, dimension 0.40, porosity 0.15, assembly 0.15",
+    "association": "more dimension defects at night (0.40 against 0.25)"
+   },
+   "numpy_version": "2.5.5",
+   "variables": [
+    {
+     "name": "shift",
+     "unit": "",
+     "description": "day, evening or night: the shift that made the part"
+    },
+    {
+     "name": "defect type",
+     "unit": "",
+     "description": "scratch, dimension, porosity or assembly"
+    },
+    {
+     "name": "count",
+     "unit": "",
+     "description": "defects of that type made by that shift"
+    }
+   ],
+   "changes": [
+    "none (generated). Totals day 150, evening 130, night 120; the types of each shift multinomial with the shares of the generator: day and evening (0.40, 0.25, 0.20, 0.15), night (0.30, 0.40, 0.15, 0.15) for scratch, dimension, porosity, assembly. The seed is the first from 20270601 whose three shares of dimension defects lie within 0.5 binomial standard errors of the model. Not data of any real factory"
+   ],
+   "rows": 12,
+   "sha256": "cf0b7acd4d622df0838abf19fb60a8d432fc48b9265b5b49e493ca43ed7f3318"
+  },
+  {
    "name": "eurusd_daily",
    "title": "EUR/USD exchange rate and daily log returns, 2015-2024",
    "sessions": [
@@ -112,7 +259,10 @@
     14,
     17,
     20,
-    22
+    22,
+    25,
+    26,
+    27
    ],
    "notebooks": [
     "01",
@@ -126,7 +276,10 @@
     "11",
     "12",
     "14",
-    "15"
+    "15",
+    "17",
+    "18",
+    "19"
    ],
    "discipline": "finance",
    "citation": "Board of Governors of the Federal Reserve System (US), U.S. Dollars to Euro Spot Exchange Rate [DEXUSEU] (H.10 release), retrieved from FRED, Federal Reserve Bank of St. Louis",
@@ -226,6 +379,97 @@
    "sha256": "f36de45fade7a12178b4ab70a0afa9fbe062b5d56135ec26bbd414f6a56d9f4a"
   },
   {
+   "name": "hubble_1929",
+   "title": "Distances and radial velocities of 24 extra-galactic nebulae (Hubble, 1929)",
+   "discipline": "astronomy",
+   "sessions": [
+    23
+   ],
+   "notebooks": [
+    "16"
+   ],
+   "citation": "E. Hubble, \"A relation between distance and radial velocity among extra-galactic nebulae\", Proceedings of the National Academy of Sciences 15 (1929) 168-173, Table 1.",
+   "short_citation": "Hubble (1929), PNAS 15, Table 1",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC522427/",
+   "retrieved": "scan received on 2026-11-28 (the article as a PDF from the PubMed Central open archive, PMC522427; SHA-256 bc98cc36e172a76db65988d813510c1fe34b7ba2ea15ccefa2ef413cd6499ba2; kept privately, not published)",
+   "licence": "public domain (published before 1930); the numbers are facts",
+   "licence_checked": "published in the US in 1929: public domain in the US since 2025-01-01; only the table's numbers (facts) are reproduced, with the citation",
+   "public": true,
+   "transcription": "read on the page image of Table 1 (rendered from the scan): entry A, then entry B as a second, separate reading with the rows in reverse order; the data build compares them value by value and stops on any difference; the printed checks of the page (privately kept with the scan) are checked too",
+   "variables": [
+    {
+     "name": "object",
+     "unit": "",
+     "description": "the nebula, as Table 1 names it"
+    },
+    {
+     "name": "distance [Mpc]",
+     "unit": "Mpc",
+     "description": "Hubble's distance r, in 10^6 parsecs (megaparsecs)"
+    },
+    {
+     "name": "velocity [km/s]",
+     "unit": "km/s",
+     "description": "the measured radial velocity v, in km/s (positive: receding)"
+    }
+   ],
+   "changes": [
+    "only the columns object, r and v of Table 1 are kept; the objects after N. G. C. 6822, printed as numbers only, are written NGC 598, NGC 221, ...; the velocities without their plus signs",
+    "Hubble's distances are his 1929 values (later found far too small: notebook 16 says so)"
+   ],
+   "rows": 24,
+   "sha256": "13d90ea5ee389a1458dff8d12fa30d2a295da20a01972253d036d08732b7b689"
+  },
+  {
+   "name": "machining_processes",
+   "title": "Surface roughness of 10 parts from each of three machining processes (generated)",
+   "discipline": "mechanical design",
+   "sessions": [
+    27
+   ],
+   "notebooks": [
+    "19"
+   ],
+   "short_citation": "generated for the course (normal model with stated means stated in the script)",
+   "citation": "generated for MATH 205 by datasets/generate/gen_machining_processes.py",
+   "url": "",
+   "retrieved": "generated 2026-11-27 with numpy 2.5.5",
+   "licence": "generated for this course (CC0 1.0)",
+   "licence_checked": "made for the course",
+   "public": true,
+   "generator": "datasets/generate/gen_machining_processes.py",
+   "seed": 20270641,
+   "parameters": {
+    "seed": 20270641,
+    "seed rule": "the first seed from 20270615 whose three group means lie within 0.5 standard errors (0.2 / sqrt(10)) of the model's means and whose pooled SD lies within 0.5 standard errors (0.2 / sqrt(2 x 27)) of 0.2 um",
+    "parts of each process": 10,
+    "roughness": "A: normal, mean 1.60 um, B: normal, mean 1.50 um, C: normal, mean 1.85 um; SD 0.2 um for all three; rounded to 0.01 um"
+   },
+   "numpy_version": "2.5.5",
+   "variables": [
+    {
+     "name": "process",
+     "unit": "",
+     "description": "A, B or C"
+    },
+    {
+     "name": "part",
+     "unit": "",
+     "description": "1-10 within each process"
+    },
+    {
+     "name": "roughness Ra [um]",
+     "unit": "um",
+     "description": "surface roughness Ra, rounded to 0.01 um"
+    }
+   ],
+   "changes": [
+    "none (generated). Normal, means A 1.60, B 1.50, C 1.85 um, the same SD 0.2 um, 10 parts each. The seed is the first from 20270615 whose three means and pooled SD lie within 0.5 standard errors of the model. Not data of any real machine or workshop"
+   ],
+   "rows": 30,
+   "sha256": "1252d9cb7c911df00407041355e17ad7ce3f0ba3fa9404e44c214982cb8b1461"
+  },
+  {
    "name": "michelson_1879",
    "title": "Michelson's 100 determinations of the speed of light in air (1879)",
    "discipline": "physics",
@@ -233,12 +477,15 @@
     4,
     5,
     19,
+    23,
+    24,
     27
    ],
    "notebooks": [
     "03",
     "04",
     "14",
+    "16",
     "19"
    ],
    "citation": "A.A. Michelson, \"Experimental determination of the velocity of light made at the U.S. Naval Academy, Annapolis\", Astronomical Papers of the American Ephemeris and Nautical Almanac 1, part 3 (Washington: Bureau of Navigation, Navy Department, 1880), 109-145; table of results pp. 135-138. See also S.M. Stigler, \"Do robust estimators deal with real data?\", Annals of Statistics 5 (1977) 1055-1098, where these data became known to statisticians.",
@@ -480,12 +727,14 @@
    "sessions": [
     12,
     17,
-    21
+    21,
+    26
    ],
    "notebooks": [
     "10",
     "12",
-    "15"
+    "15",
+    "18"
    ],
    "short_citation": "generated for the course (Poisson rates stated in the script)",
    "citation": "generated for MATH 205 by datasets/generate/gen_photon_counts.py",
@@ -533,6 +782,7 @@
    "discipline": "astronomy",
    "sessions": [
     5,
+    23,
     24
    ],
    "notebooks": [
@@ -997,6 +1247,56 @@
    ],
    "rows": 125,
    "sha256": "ca9be98e8a14b63d569fa3f2e2eb4862480de3b495221b428a1fe4b32b07d5bf"
+  },
+  {
+   "name": "spring_calibration",
+   "title": "Calibration of a spring with ten known loads, each twice (generated: Hooke's law stated)",
+   "discipline": "physics",
+   "sessions": [
+    24
+   ],
+   "notebooks": [
+    "16"
+   ],
+   "short_citation": "generated for the course (Hooke's law and the reading error stated in the script)",
+   "citation": "generated for MATH 205 by datasets/generate/gen_spring_calibration.py",
+   "url": "",
+   "retrieved": "generated 2026-11-27 with numpy 2.5.5",
+   "licence": "generated for this course (CC0 1.0)",
+   "licence_checked": "made for the course",
+   "public": true,
+   "generator": "datasets/generate/gen_spring_calibration.py",
+   "seed": 20270528,
+   "parameters": {
+    "seed": 20270528,
+    "seed rule": "the first seed from 20270523 whose fitted slope lies within 0.5 standard errors (0.3 / sqrt(Sxx)) of 4.8 mm per N and whose residual SD lies within 0.5 standard errors (0.3 / sqrt(2 (n - 2))) of 0.3 mm",
+    "loads": "0.5, 1, ..., 5 N, each 2 times in a row",
+    "extension": "1.5 + 4.8 x load + normal error with SD 0.3 mm, rounded to 0.1 mm",
+    "spring": "4.8 mm per N, that is 208.33 N/m; zero offset 1.5 mm"
+   },
+   "numpy_version": "2.5.5",
+   "variables": [
+    {
+     "name": "reading",
+     "unit": "",
+     "description": "1-20, the order of the readings"
+    },
+    {
+     "name": "load [N]",
+     "unit": "N",
+     "description": "the known load hung on the spring"
+    },
+    {
+     "name": "extension [mm]",
+     "unit": "mm",
+     "description": "the extension read on the ruler, to 0.1 mm"
+    }
+   ],
+   "changes": [
+    "none (generated). Extension = 1.5 + 4.8 x load + normal error with SD 0.3 mm (a spring of 208.33 N/m with a pointer zero offset of 1.5 mm), rounded to 0.1 mm; the loads 0.5-5 N, each 2 times. The seed is the first from 20270523 whose fitted slope and residual SD lie within 0.5 standard errors of the model. Not data of any real spring or balance"
+   ],
+   "rows": 20,
+   "sha256": "531cd90a4b587d2566b4174a654cc16606400cd652b0c7aee221ae3ead6358f2"
   },
   {
    "name": "stock_and_market",

@@ -121,6 +121,17 @@ def test_a_notebook_in_two_weeks_is_shown_in_both_and_labelled_the_second_time()
     assert page.index("05_Probability") < page.index("01_First") < week_3  # the order of Week 2 is kept
 
 
+def test_notebook_20_is_in_weeks_14_and_15_labelled_the_second_time():
+    # Block 4 (plan of notebooks 16-21, Decision 1): Part 1 of 20 in Week 14 (Session 28), Part 2 in Week 15
+    page = site.landing_page([entry("00_Index.ipynb"), entry("19_ANOVA.ipynb"), entry("20_Charts.ipynb"),
+                              entry("21_Bootstrap.ipynb")])
+    week_14, week_15 = page.index("Week 14"), page.index("Week 15")
+    first = page.index("?path=20_Charts.ipynb")
+    second = page.index("?path=20_Charts.ipynb", first + 1)
+    assert week_14 < first < week_15 < second < page.index("21_Bootstrap")
+    assert page.count(site.LISTED_TWICE["20"]) == 1 and page.index(site.LISTED_TWICE["20"]) > second
+
+
 def test_a_number_listed_twice_without_a_label_stops_the_build(monkeypatch):
     order = (*site.READING_ORDER, ("Week 99 - again", ("04",)))
     monkeypatch.setattr(site, "READING_ORDER", order)

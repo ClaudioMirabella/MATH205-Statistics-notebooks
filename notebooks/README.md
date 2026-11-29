@@ -23,7 +23,11 @@ Notebooks 02 and Part 1 of 05 (Sessions 2-3) are run-only: no answer cells.
   `t_dist`, `chi2_dist`, `z_interval`, `t_interval`, `proportion_interval`, `variance_interval`,
   `coverage`, `interval_plot`, `sample_size_mean`, `sample_size_proportion`; `z_test`, `t_test`,
   `proportion_test`, `variance_test`, `power_z`, `power_curve`, `simulate_power`, `sample_size_power`,
-  `two_sample_t` (Welch by default), `paired_t`); checks for the exercises
+  `two_sample_t` (Welch by default), `paired_t`); regression, correlation, chi-square, ANOVA, control
+  charts and the bootstrap (`fit_line`, `regression_table`, `predict`, `residual_plots`, `correlation`,
+  `correlation_test`, `chisq_gof`, `pool_cells`, `chisq_independence`, `f_dist`, `anova_oneway`,
+  `control_constants`, `xbar_r_chart`, `xbar_s_chart`, `run_rules`, `average_run_length`, `p_chart`,
+  `np_chart`, `c_chart`, `capability`, `bootstrap`, `bootstrap_plot`); checks for the exercises
   (`check`, `check_interval`, `check_choice`, and `solved`, which keeps a printout that would give an
   answer away until every answer of the cell is right; the Answers section at the end of each notebook
   has the solutions); the student guide (`guide`) and one-line hints
@@ -38,7 +42,9 @@ Notebooks 02 and Part 1 of 05 (Sessions 2-3) are run-only: no answer cells.
   of every state and seeded simulations: `test_statlib_probability.py`; the distributions against closed
   forms, brute-force sums and scipy's own parameters: `test_statlib_distributions.py`; the intervals, tests
   and power against scipy, the duality of tests and intervals and the sample sizes at the rounding
-  boundary: `test_statlib_inference.py`), the data files and their provenance (`test_data.py`),
+  boundary: `test_statlib_inference.py`; regression, chi-square, ANOVA, the control-chart constants and
+  charts, the bootstrap, against scipy, numpy and published tables: `test_statlib_block4.py`), the data
+  files and their provenance (`test_data.py`),
   independent routes (`test_cross_validation.py`; statsmodels where installed), and runs every notebook
   untouched, with right answers, with wrong answers and with the sliders at their ends
   (`test_notebooks_run.py`, skipped where Jupyter is not installed), and that the numbers of the worked

@@ -1,0 +1,13 @@
+shift,defect type,count
+day,scratch,60
+day,dimension,40
+day,porosity,29
+day,assembly,21
+evening,scratch,56
+evening,dimension,32
+evening,porosity,28
+evening,assembly,14
+night,scratch,39
+night,dimension,50
+night,porosity,12
+night,assembly,19

@@ -779,6 +779,298 @@ EXERCISES = {
                     "show_power_n(N_RANGE[0])", "show_power_n(N_RANGE[1])",
                     "show_alpha_power(ALPHA_RANGE[0])", "show_alpha_power(ALPHA_RANGE[1])"],
     },
+    "16_Simple_Linear_Regression.ipynb": {
+        "answers": {
+            "my_b1_wear = None": "my_b1_wear = 3.13 / 250",
+            "my_b0_wear = None": "my_b0_wear = 0.0522",
+            "my_r2_wear = None": "my_r2_wear = 0.9874",
+            "my_wear_22 = None": "my_wear_22 = 0.3276",
+            "my_b1_temperature = None": "my_b1_temperature = 17926.4 / 7409.79",
+            "my_r2_temperature = None": "my_r2_temperature = 0.0702",
+            "my_r2_planets = None": "my_r2_planets = 0.9773",
+            "my_positive = None": "my_positive = 5",
+            "my_proof = None": 'my_proof = "no"',
+            "my_t_nominal = None": "my_t_nominal = (4.7836 - 5.0) / 0.04622",   # the printed b1 and SE
+            "my_decision_nominal = None": 'my_decision_nominal = "Reject H0"',
+            "my_k_interval = None": "my_k_interval = (1000 / 4.8807, 1000 / 4.6865)",
+            "my_t_temperature = None": "my_t_temperature = 2.4193 / 0.8896",    # the printed table
+            "my_p_temperature = None": "my_p_temperature = 0.0077",
+            "my_decision_temperature = None": 'my_decision_temperature = "reject H0"',
+            "my_fitted_small = None": "my_fitted_small = 1.570 + 4.7836 * 1.2",
+            "my_mean_interval = None": "my_mean_interval = (7.105, 7.516)",
+            "my_new_interval = None": "my_new_interval = (6.654, 7.967)",
+        },
+        "solved": ["Exercise 1, wear at 22 min: correct", "Exercise 3, proof: correct",
+                   "Exercise 4, k: correct",
+                   "Exercise 6, new reading: correct", "signs in order of distance: + + + + - - - +",
+                   "k from 204.89 to 213.38 N/m", "t = 2.720, p = 0.0077, R^2 = 0.0702"],
+        "unsolved": ["Exercise 1, b1: no answer yet", "Exercise 6, mean: no answer yet"],
+        "wrong": {
+            "my_b1_wear = None": "my_b1_wear = 78.87",                    # x on y
+            "my_r2_temperature = None": "my_r2_temperature = 0.2649",     # r for R^2
+            "my_r2_planets = None": "my_r2_planets = 0.9771",             # with Pluto
+            "my_t_nominal = None": "my_t_nominal = 103.5",                # H0: beta_1 = 0
+            # z = 1.96 for t (beginner review B3), from the printed b1 and SE
+            "my_k_interval = None": ("my_k_interval = (1000 / (4.7836 + 1.96 * 0.04622), "
+                                     "1000 / (4.7836 - 1.96 * 0.04622))"),
+            "my_p_temperature = None": "my_p_temperature = 0.0039",       # one tail
+            "my_mean_interval = None": "my_mean_interval = (6.654, 7.967)",   # the new reading's
+            "my_proof = None": 'my_proof = "yes"',
+        },
+        "wrong_lines": ["Exercise 1, b1: not yet (that is Sxy / Syy",
+                        "Exercise 2, R^2: not yet (that is r, the correlation",
+                        "Exercise 3, R^2: not yet (your value 0.9771, try again)",
+                        "Exercise 4, t: not yet (that tests the slope against zero",
+                        "Exercise 4, k: not yet (that uses the normal's z; sigma is estimated by s",
+                        "Exercise 5, p-value: not yet (that is ONE tail",
+                        "Exercise 6, mean: not yet (that is the interval for ONE NEW reading",
+                        "Exercise 3, proof: not yet, try again"],
+        "wrong_2": {
+            "my_new_interval = None": "my_new_interval = (7.105, 7.516)",     # the mean's
+            "my_r2_wear = None": "my_r2_wear = 0.9937",                       # r for R^2
+            "my_b1_temperature = None": "my_b1_temperature = 0.0290",         # x on y
+            "my_decision_nominal = None": 'my_decision_nominal = "accept H0"',
+            "my_proof = None": "my_proof = True",
+            "my_t_nominal = None": "my_t_nominal = 4.681",                     # the sign (review B10)
+            "my_mean_interval = None": "my_mean_interval = (7.11, 7.52)",      # rounded (review B5, M14)
+            "my_t_temperature = None": "my_t_temperature = -2.720",            # the sign (re-check N5)
+        },
+        "wrong_lines_2": ["Exercise 6, new reading: not yet (that is the interval for the MEAN response",
+                          "Exercise 1, R^2: not yet (that is r, the correlation",
+                          "Exercise 2, b1: not yet (that is Sxy / Syy",
+                          "Exercise 4, decision: not yet (H0 is never accepted",
+                          "Exercise 3, proof: not yet (the answer is a word, typed in quotes",
+                          "Exercise 4, t: not yet (that has the wrong sign",
+                          "Exercise 6, mean: not yet (your ends are the right ones rounded",
+                          "Exercise 5, t: not yet (that has the wrong sign"],
+        "sliders": ["show_sse(SLOPE_RANGE[0])", "show_sse(SLOPE_RANGE[1])",
+                    "show_move(GALAXY_RANGE[0], MOVE_RANGE[0])", "show_move(GALAXY_RANGE[1], MOVE_RANGE[1])",
+                    "show_bands(LOAD_RANGE[0])", "show_bands(LOAD_RANGE[1])",
+                    "show_power(POWER_RANGE[0])", "show_power(POWER_RANGE[1])"],
+    },
+    "17_Correlation.ipynb": {
+        "answers": {
+            "my_r_bars = None": "my_r_bars = 6120 / np.sqrt(1450 * 30200)",
+            "my_t_bars = None": "my_t_bars = 0.9248 * np.sqrt(6) / np.sqrt(1 - 0.9248 ** 2)",   # r rounded
+            "my_decision_bars = None": 'my_decision_bars = "reject H0"',
+            "my_r_b = None": "my_r_b = 0.4262",
+            "my_t_b = None": "my_t_b = 0.4262 * np.sqrt(498) / np.sqrt(1 - 0.4262 ** 2)",
+            "my_beta_b = None": "my_beta_b = 0.4262 * 1.3385 / 1.0143",              # the printed SDs
+            "my_r_2000s = None": ("my_r_2000s = sl.correlation(two_thousands[UNEMPLOYMENT], "
+                                  "two_thousands[INFLATION], show=False)"),
+            "my_t_2000s = None": "my_t_2000s = -0.7045 * np.sqrt(118) / np.sqrt(1 - 0.7045 ** 2)",
+            "my_decision_2000s = None": 'my_decision_2000s = "we reject H0"',
+            "my_r_1990s = None": "my_r_1990s = 0.3986",
+            "my_r_lag = None": "my_r_lag = np.corrcoef(returns[:-1], returns[1:])[0, 1]",
+            "my_t_lag = None": "my_t_lag = 0.803",
+            "my_decision_lag = None": 'my_decision_lag = "fail to reject"',
+        },
+        "solved": ["Exercise 1, decision: correct", "Exercise 3, r 1990s: correct",
+                   "Exercise 4, decision: correct",
+                   "beta of B = 0.5624 (A: 1.2122)", "n = 2497 pairs"],
+        "unsolved": ["Exercise 1, r: no answer yet", "Exercise 4, t: no answer yet"],
+        "wrong": {
+            "my_r_bars = None": "my_r_bars = 0.8553",                      # r^2
+            "my_t_bars = None": "my_t_bars = 6.877",                       # sqrt(n) for sqrt(n - 2)
+            "my_r_b = None": "my_r_b = 0.1816",                            # r^2
+            "my_r_2000s = None": "my_r_2000s = 0.4964",                    # r^2
+            "my_decision_lag = None": 'my_decision_lag = "accept H0"',
+            "my_t_b = None": "my_t_b = 0.4262 * np.sqrt(500) / np.sqrt(1 - 0.4262 ** 2)",   # n for n - 2 (B3)
+        },
+        "wrong_lines": ["Exercise 1, r: not yet (that is r squared",
+                        "Exercise 1, t: not yet (that uses n where the test of a correlation uses n minus",
+                        "Exercise 2, r: not yet (that is r squared",
+                        "Exercise 3, r 2000s: not yet (that is r squared",
+                        "Exercise 4, decision: not yet (H0 is never accepted",
+                        "Exercise 2, t: not yet (that uses n where the test of a correlation uses n minus"],
+        "wrong_2": {
+            "my_t_b = None": "my_t_b = 10.5",                              # rounded
+            "my_t_2000s = None": "my_t_2000s = 10.78",                     # the sign (B10)
+            "my_decision_bars = None": "my_decision_bars = True",
+            "my_beta_b = None": "my_beta_b = 1.2122",                      # stock A's
+            "my_t_bars = None": "my_t_bars = -5.956",                      # the sign (re-check N5)
+            "my_t_lag = None": "my_t_lag = -0.803",                        # the sign (re-check N5)
+        },
+        "wrong_lines_2": ["Exercise 2, t: not yet (your value 10.5 is the right one rounded",
+                          "Exercise 1, decision: not yet (the answer is a word, typed in quotes",
+                          "Exercise 2, beta: not yet (your value 1.2122, try again)",
+                          "Exercise 3, t 2000s: not yet (that has the wrong sign",
+                          "Exercise 1, t: not yet (that has the wrong sign",
+                          "Exercise 4, t: not yet (that has the wrong sign"],
+        "sliders": ["show_rho(RHO_RANGE[0])", "show_rho(RHO_RANGE[1])", "show_critical(N_RANGE[0])",
+                    "show_critical(N_RANGE[1])"],
+    },
+    "18_Chi_Square_Tests.ipynb": {
+        "answers": {
+            "my_chi_grades = None": "my_chi_grades = 144 / 100 + 100 / 60 + 4 / 40",
+            "my_critical_grades = None": "my_critical_grades = 5.991",           # Table A.7
+            "my_decision_grades = None": 'my_decision_grades = "do not reject H0"',
+            "my_lambda_sky = None": "my_lambda_sky = sky.mean()",
+            "my_e0_sky = None": "my_e0_sky = 200 * np.exp(-4.055)",
+            "my_df_sky = None": "my_df_sky = 6",
+            "my_chi_sky = None": "my_chi_sky = 8.774",
+            "my_decision_sky = None": 'my_decision_sky = "fail to reject H0"',
+            "my_e_up_up = None": "my_e_up_up = 1210 * 1210 / 2497",
+            "my_chi_up = None": "my_chi_up = 0.7290",
+            "my_decision_up = None": 'my_decision_up = "do not reject H0"',
+        },
+        "solved": ["Exercise 1, decision: correct", "Exercise 2, df: correct",
+                   "Exercise 3, decision: correct",
+                   "k - 1 - 1 estimated = 6 degrees of freedom", "p-value = 0.2012"],
+        "unsolved": ["Exercise 1, chi-square: no answer yet", "Exercise 3, E(up, up): no answer yet"],
+        "wrong": {
+            "my_chi_grades = None": "my_chi_grades = 3.1602",               # divided by O
+            "my_critical_grades = None": "my_critical_grades = 7.815",      # df = k
+            "my_df_sky = None": "my_df_sky = 7",                            # lambda not counted
+            "my_chi_up = None": "my_chi_up = 0.6622",                       # Yates
+            "my_decision_sky = None": 'my_decision_sky = "reject H0"',
+        },
+        "wrong_lines": ["Exercise 1, chi-square: not yet (that divides by the observed counts O",
+                        "Exercise 1, critical value: not yet (that uses as many degrees of freedom as",
+                        "Exercise 2, df: not yet (that forgets the estimated parameter",
+                        "Exercise 3, chi-square: not yet (that is the value with the continuity correction",
+                        "Exercise 2, decision: not yet, try again"],
+        "wrong_2": {
+            "my_lambda_sky = None": "my_lambda_sky = 4.06",                 # rounded
+            "my_decision_up = None": 'my_decision_up = "accept H0"',
+            "my_e0_sky = None": "my_e0_sky = 3.4",
+        },
+        "wrong_lines_2": ["Exercise 2, lambda-hat: not yet (your value 4.06 is the right one rounded",
+                          "Exercise 3, decision: not yet (H0 is never accepted",
+                          "Exercise 2, E(0): not yet (your value 3.4, try again)"],
+        "sliders": ["show_chi2(DF_RANGE[0])", "show_chi2(DF_RANGE[1])", "show_multiplier(M_RANGE[0])",
+                    "show_multiplier(M_RANGE[1])"],
+    },
+    "19_One_Way_ANOVA.ipynb": {
+        "answers": {
+            "my_f_bolts = None": "my_f_bolts = 294 / 153.67",                   # MSE rounded
+            "my_critical_bolts = None": "my_critical_bolts = 3.68",              # Table A.9 (two decimals)
+            "my_decision_bolts = None": 'my_decision_bolts = "do not reject H0"',
+            "my_f_blocks = None": "my_f_blocks = 4.288",
+            "my_p_blocks = None": "my_p_blocks = 0.0031",
+            "my_decision_blocks = None": 'my_decision_blocks = "reject H0"',
+            "my_f_weekday = None": "my_f_weekday = 1.230",
+            "my_p_weekday = None": "my_p_weekday = 0.2960",
+            "my_decision_weekday = None": 'my_decision_weekday = "do not reject the null hypothesis"',
+        },
+        "solved": ["Exercise 1, decision: correct", "Exercise 3, decision: correct", "supplier 1: n = 6",
+                   "F = 4.288 > F_(0.05, 4, 95) = 2.467; p = 0.0031", "weekday means of the log return"],
+        "unsolved": ["Exercise 1, F: no answer yet", "Exercise 3, p-value: no answer yet"],
+        "wrong": {
+            "my_f_bolts = None": "my_f_bolts = 23.84",                     # SDs for variances
+            "my_decision_blocks = None": 'my_decision_blocks = "do not reject H0"',
+            "my_p_weekday = None": "my_p_weekday = 29.60",                 # a percentage
+        },
+        "wrong_lines": ["Exercise 1, F: not yet (that uses the SDs where the variances are needed",
+                        "Exercise 2, decision: not yet, try again",
+                        "Exercise 3, p-value: not yet (your value looks like a percentage"],
+        "wrong_2": {
+            "my_f_blocks = None": "my_f_blocks = 4.29",                    # rounded
+            "my_decision_weekday = None": 'my_decision_weekday = "H0 is true"',
+            "my_critical_bolts = None": "my_critical_bolts = 7.815",       # a chi-square value: refused
+        },
+        "wrong_lines_2": ["Exercise 2, F: not yet (your value 4.29 is the right one rounded",
+                          "Exercise 3, decision: not yet (H0 is never accepted",
+                          "Exercise 1, critical value: not yet (your value 7.815, try again)"],
+        "sliders": ["show_f(DENOMINATOR_RANGE[0])", "show_f(DENOMINATOR_RANGE[1])",
+                    "show_scatter(SD_RANGE[0])",
+                    "show_scatter(SD_RANGE[1])"],
+    },
+    "20_Control_Charts_Capability.ipynb": {
+        "answers": {
+            "my_ucl_bores = None": "my_ucl_bores = 32.0150 + 3 * 0.0180 / 2.059 / 2",         # the table's d2
+            "my_lcl_bores = None": "my_lcl_bores = 32.0150 - 3 * (0.0180 / 2.0588) / np.sqrt(4)",
+            "my_run_length = None": "my_run_length = 3",
+            "my_missed = None": "my_missed = 5",
+            "my_p_small = None": "my_p_small = 0.1131",                     # the table at z = -1.21
+            "my_arl_small = None": "my_arl_small = 1 / 0.1131",
+            "my_revised_ucl = None": "my_revised_ucl = 0.0404 + 3 * np.sqrt(0.0404 * 0.9596 / 250)",
+            "my_revised_lcl = None": "my_revised_lcl = 0.0030",             # from p-bar rounded to 0.0404
+            "my_ucl_film = None": "my_ucl_film = 4.2 + 3 * 2.049",              # sqrt(4.2) rounded
+            "my_film_signal = None": 'my_film_signal = "yes"',
+            "my_cp_bores = None": "my_cp_bores = 0.040 / (6 * 0.0180 / 2.059)",
+            "my_cpk_bores = None": "my_cpk_bores = 0.015 / (3 * 0.0180 / 2.0588)",
+        },
+        "solved": ["Exercise 2, missed: correct", "Exercise 5, signal: correct", "Exercise 6, Cpk: correct",
+                   "limits 32.0150 +- 0.01311",
+                   "signals [21, 22]: the first after 3 shifted subgroups, 5 of 7 missed; the ARL after the "
+                   "shift is 2.66 subgroups",
+                   "c-bar = 4.2; UCL = 10.348", "ARL = 1 / P = 8.856 subgroups"],
+        "unsolved": ["Exercise 1, UCL: no answer yet", "Exercise 6, Cp: no answer yet"],
+        "wrong": {
+            "my_ucl_bores = None": "my_ucl_bores = 32.042",                 # r-bar as sigma
+            "my_lcl_bores = None": "my_lcl_bores = 31.98877",               # sqrt(n) forgotten
+            "my_arl_small = None": "my_arl_small = 0.1129",                 # P for the ARL
+            "my_ucl_film = None": "my_ucl_film = 16.8",                     # 3 c-bar
+            "my_cpk_bores = None": "my_cpk_bores = 0.7626",                 # Cp
+            "my_missed = None": "my_missed = 4",                            # the s chart's (B20)
+        },
+        "wrong_lines": ["Exercise 1, UCL: not yet (that uses the mean range r-bar as sigma",
+                        "Exercise 1, LCL: not yet (that uses the SD of ONE value",
+                        "Exercise 3, ARL: not yet (that is the probability P of a signal",
+                        "Exercise 5, UCL: not yet (that uses c-bar where its square root is needed",
+                        "Exercise 6, Cpk: not yet (that is Cp, which ignores the centring",
+                        "Exercise 2, missed: not yet (that reads the X-bar chart drawn with the s chart"],
+        "wrong_2": {
+            "my_ucl_bores = None": "my_ucl_bores = 32.04123",               # sqrt(n) forgotten
+            "my_arl_small = None": "my_arl_small = 71.55",                  # sigma for sigma / sqrt(n)
+            "my_cp_bores = None": "my_cp_bores = 0.3704",                   # r-bar as sigma
+            "my_film_signal = None": 'my_film_signal = "no"',
+            "my_run_length = None": "my_run_length = 1",                    # the s chart's (B20)
+            "my_p_small = None": "my_p_small = 1 - 0.1129",                 # the complement (B3)
+        },
+        "wrong_lines_2": ["Exercise 1, UCL: not yet (that uses the SD of ONE value",
+                          "Exercise 3, ARL: not yet (that uses the SD of ONE value",
+                          "Exercise 6, Cp: not yet (that uses the mean range r-bar as sigma",
+                          "Exercise 5, signal: not yet, try again",
+                          "Exercise 2, run length: not yet (that reads the X-bar chart drawn with the s",
+                          "Exercise 3, P(signal): not yet (that is the other side"],
+        "sliders": ["show_shift(SHIFT_RANGE[0])", "show_shift(SHIFT_RANGE[1])", "show_size(SIZE_RANGE[0])",
+                    "show_size(SIZE_RANGE[1])", "show_offset(OFFSET_RANGE[0])",
+                    "show_offset(OFFSET_RANGE[1])",
+                    "show_lcl(N_WELDS_RANGE[0])", "show_lcl(N_WELDS_RANGE[1])"],
+    },
+    "21_Simulation_Bootstrap_Synthesis.ipynb": {
+        "answers": {
+            "my_r_pump = None": "my_r_pump = np.exp(-(2 / 3) ** 1.5)",
+            "my_r_system = None": "my_r_system = 1 - (1 - 0.5802) ** 2",
+            "my_se_system = None": "my_se_system = 0.0038",
+            "my_runs_system = None": "my_runs_system = 5577",
+            "my_median_muons = None": "my_median_muons = times.median()",
+            "my_se_muons = None": "my_se_muons = times.std() / np.sqrt(300)",
+            "my_model_median = None": "my_model_median = 2.197 * 0.6931",           # ln 2 rounded
+            "my_method_1 = None": 'my_method_1 = "correlation test"',
+            "my_method_2 = None": 'my_method_2 = "chi-square test of independence"',  # a synonym
+            "my_method_3 = None": 'my_method_3 = "goodness of fit"',
+            "my_method_4 = None": 'my_method_4 = "ANOVA"',
+            "my_method_5 = None": 'my_method_5 = "one-sample t test"',
+        },
+        "solved": ["Exercise 1, runs: correct", "Exercise 3, question 5: correct",
+                   "the notebooks: 17 (correlation)", "pairs (exact 0.8238)"],
+        "unsolved": ["Exercise 1, R: no answer yet", "Exercise 3, question 1: no answer yet"],
+        "wrong": {
+            "my_r_system = None": "my_r_system = 0.3367",                   # series
+            "my_runs_system = None": "my_runs_system = 5576",               # rounded down
+            "my_se_muons = None": "my_se_muons = 0.1260",                   # divisor n: a rounding
+            "my_method_4 = None": 'my_method_4 = "regression"',
+        },
+        "wrong_lines": ["Exercise 1, system: not yet (that is the reliability of a SERIES system",
+                        "Exercise 1, runs: not yet (a sample size is rounded UP, never down",
+                        "Exercise 2, SE of the mean: not yet (your value 0.126 is the right one rounded",
+                        "Exercise 3, question 4: not yet, try again"],
+        "wrong_2": {
+            "my_method_1 = None": 'my_method_1 = "accept H0"',
+            "my_runs_system = None": "my_runs_system = 5576.4",
+            "my_r_pump = None": "my_r_pump = 58.02",                        # a percentage
+            "my_se_muons = None": "my_se_muons = np.std(times) / np.sqrt(300)",   # divisor n (M13)
+        },
+        "wrong_lines_2": ["Exercise 3, question 1: not yet (not one of the words",
+                          "Exercise 1, runs: not yet (the answer is a whole number",
+                          "Exercise 1, R: not yet (your value looks like a percentage",
+                          "Exercise 2, SE of the mean: not yet (that is the value with divisor n"],
+        "sliders": ["show_runs(LOG_RUNS_RANGE[0])", "show_runs(LOG_RUNS_RANGE[1])",
+                    "show_replicates(REPLICATES_RANGE[0])", "show_replicates(REPLICATES_RANGE[1])"],
+    },
 }
 
 
@@ -808,6 +1100,17 @@ LEAKS = {
                                       ["t_(0.005, 13) = 3.012"]),
     "15_Hypothesis_Tests_Power.ipynb": ({"my_error_20 = None": 'my_error_20 = "Type I"'},
                                         ["the generator moved the mean by"]),
+    "16_Simple_Linear_Regression.ipynb": ({"my_proof = None": 'my_proof = "yes"'},
+                                          ["signs in order of distance"]),
+    "17_Correlation.ipynb": ({"my_decision_lag = None": 'my_decision_lag = "reject H0"'}, ["n = 2497 pairs"]),
+    "18_Chi_Square_Tests.ipynb": ({"my_decision_sky = None": 'my_decision_sky = "reject H0"'},
+                                  ["k - 1 - 1 estimated = 6 degrees of freedom"]),
+    "19_One_Way_ANOVA.ipynb": ({"my_decision_blocks = None": 'my_decision_blocks = "do not reject H0"'},
+                               ["F = 4.288 > F_(0.05, 4, 95)"]),
+    "20_Control_Charts_Capability.ipynb": ({"my_film_signal = None": 'my_film_signal = "no"'},
+                                           ["c-bar = 4.2; UCL"]),
+    "21_Simulation_Bootstrap_Synthesis.ipynb": ({"my_method_5 = None": 'my_method_5 = "t interval"'},
+                                                ["the notebooks: 17 (correlation)"]),
 }
 
 

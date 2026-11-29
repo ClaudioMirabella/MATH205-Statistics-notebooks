@@ -606,7 +606,7 @@ REFUSALS = [
     (lambda: sl.critical("z", 0.025, df=4), "no degrees of freedom"),
     (lambda: sl.critical("z", 1.5), "between 0 and 1"),
     (lambda: sl.critical("z", 2.5), "percentage"),
-    (lambda: sl.critical("F", 0.05, df=3), "dist_name"),
+    (lambda: sl.critical("G", 0.05, df=3), "dist_name"),     # "F" is a name since Block 4 (Session 27)
     (lambda: sl.t_dist(0), "at least 1"),
     (lambda: sl.chi2_dist("3"), "number"),
     (lambda: sl.sample_means(sl.normal(0, 1), 3, 10, seed=1, rng=np.random.default_rng(1)), "not both"),

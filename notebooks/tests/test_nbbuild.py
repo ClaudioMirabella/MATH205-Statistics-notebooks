@@ -86,7 +86,7 @@ TEXT_SUFFIXES = {".py", ".ipynb", ".md", ".json", ".csv", ".txt", ".ini", ".toml
                  ".css", ".js", ".cfg", ".sh"}
 TEXT_NAMES = {".gitignore", ".gitattributes"}
 SKIPPED_FOLDERS = {".git", ".venv", "_output", "__pycache__", ".pytest_cache", ".ruff_cache", "node_modules",
-                   ".ipynb_checkpoints"}
+                   ".ipynb_checkpoints", ".cache"}       # .cache: the site's build cache (code review C9)
 
 
 def course_text_files() -> list:

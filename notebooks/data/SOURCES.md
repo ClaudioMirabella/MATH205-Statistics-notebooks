@@ -4,6 +4,37 @@ Generated from `catalog.json` by the data build of the course: do not edit by ha
 licence of its source; files generated for the course are CC0. NIST data (when added) are acknowledged
 as the NIST licence asks. The SHA-256 of each file is in `catalog.json`.
 
+## attribute_qc_panels.csv - Scratches on 32 painted panels (generated: Poisson model stated)
+
+* **Source:** generated for MATH 205 by datasets/generate/gen_attribute_qc.py
+* **Retrieved:** generated 2026-11-27 with numpy 2.5.5
+* **Licence:** generated for this course (CC0 1.0)
+* **Licence checked:** made for the course
+* **Discipline, sessions, notebooks:** manufacturing quality; 29; 20
+* **Rows:** 32
+* **Generator:** `datasets/generate/gen_attribute_qc.py`, seed 20270705, numpy 2.5.5
+* **Columns:**
+  * `panel`: 1-32, the panels in order
+  * `scratches`: scratches found on the panel
+* **Changes made by the course:**
+  * none (generated). Poisson, mean 2.5 scratches per panel, 32 panels (drawn after the welds, from the same random stream). The seed is the first from 20270701 that meets the rule of the generator (stated in its parameters). Not data of any real factory or panel
+
+## attribute_qc_welds.csv - Defective welds among 250 inspected on each of 20 days (generated: a special cause on day 14)
+
+* **Source:** generated for MATH 205 by datasets/generate/gen_attribute_qc.py
+* **Retrieved:** generated 2026-11-27 with numpy 2.5.5
+* **Licence:** generated for this course (CC0 1.0)
+* **Licence checked:** made for the course
+* **Discipline, sessions, notebooks:** manufacturing quality; 29; 20
+* **Rows:** 20
+* **Generator:** `datasets/generate/gen_attribute_qc.py`, seed 20270705, numpy 2.5.5
+* **Columns:**
+  * `day`: 1-20, the days in order
+  * `inspected`: welds inspected that day
+  * `defective`: welds found defective among them
+* **Changes made by the course:**
+  * none (generated). Binomial, 250 welds a day, share defective 0.04, except day 14: 0.1 (a new batch of welding wire, a special cause). The seed is the first from 20270701 that meets the rule of the generator (stated in its parameters). Not data of any real factory or weld
+
 ## clarke_v1_1946.csv - Flying-bomb impacts in 576 squares of south London (Clarke, 1946)
 
 * **Source:** R.D. Clarke, "An application of the Poisson distribution", Journal of the Institute of Actuaries 72 (1946) 481, doi:10.1017/S0020268100035435.
@@ -27,7 +58,7 @@ as the NIST licence asks. The SHA-256 of each file is in `catalog.json`.
 * **Retrieved:** generated 2026-11-27 with numpy 2.5.5
 * **Licence:** generated for this course (CC0 1.0)
 * **Licence checked:** made for the course
-* **Discipline, sessions, notebooks:** mechanical design; 7, 13, 17, 19; 06, 11, 12, 14
+* **Discipline, sessions, notebooks:** mechanical design; 7, 13, 17, 19, 30; 06, 11, 12, 14, 21
 * **Rows:** 300
 * **Generator:** `datasets/generate/gen_component_lifetimes.py`, seed 20270222, numpy 2.5.5
 * **Columns:**
@@ -37,6 +68,22 @@ as the NIST licence asks. The SHA-256 of each file is in `catalog.json`.
 * **Changes made by the course:**
   * none (generated). Pumps: Weibull, shape 1.5, scale 3000 h; valves: exponential, mean 4000 h. The seed is the first from 20270218 whose shares of pumps and valves lasting beyond 1000 h lie within 0.5 binomial standard deviations of the model's reliabilities (0.8249 and 0.7788), so that the worked example is not distracted by an unusual draw. Not data of any real pump
 
+## defects_by_shift.csv - 400 defects by shift and type (generated: more dimension defects at night, stated)
+
+* **Source:** generated for MATH 205 by datasets/generate/gen_defects_by_shift.py
+* **Retrieved:** generated 2026-11-27 with numpy 2.5.5
+* **Licence:** generated for this course (CC0 1.0)
+* **Licence checked:** made for the course
+* **Discipline, sessions, notebooks:** manufacturing quality; 26; 18
+* **Rows:** 12
+* **Generator:** `datasets/generate/gen_defects_by_shift.py`, seed 20270633, numpy 2.5.5
+* **Columns:**
+  * `shift`: day, evening or night: the shift that made the part
+  * `defect type`: scratch, dimension, porosity or assembly
+  * `count`: defects of that type made by that shift
+* **Changes made by the course:**
+  * none (generated). Totals day 150, evening 130, night 120; the types of each shift multinomial with the shares of the generator: day and evening (0.40, 0.25, 0.20, 0.15), night (0.30, 0.40, 0.15, 0.15) for scratch, dimension, porosity, assembly. The seed is the first from 20270601 whose three shares of dimension defects lie within 0.5 binomial standard errors of the model. Not data of any real factory
+
 ## eurusd_daily.csv - EUR/USD exchange rate and daily log returns, 2015-2024
 
 * **Source:** Board of Governors of the Federal Reserve System (US), U.S. Dollars to Euro Spot Exchange Rate [DEXUSEU] (H.10 release), retrieved from FRED, Federal Reserve Bank of St. Louis
@@ -44,7 +91,7 @@ as the NIST licence asks. The SHA-256 of each file is in `catalog.json`.
 * **Retrieved:** 2026-11-27 (SHA-256 993b5d2500d97ffb4d52701b04e08c6cef27188f1c7fe71c30cc7ac62e3bb49c); snapshot, days 2015-01-01 to 2024-12-31
 * **Licence:** Public Domain: Citation Requested (FRED)
 * **Licence checked:** 2026-11-27: the series page carries the tag 'Public Domain: Citation Requested'
-* **Discipline, sessions, notebooks:** finance; 1, 2, 4, 5, 7, 9, 10, 11, 14, 17, 20, 22; 01, 02, 03, 04, 06, 08, 09, 10, 11, 12, 14, 15
+* **Discipline, sessions, notebooks:** finance; 1, 2, 4, 5, 7, 9, 10, 11, 14, 17, 20, 22, 25, 26, 27; 01, 02, 03, 04, 06, 08, 09, 10, 11, 12, 14, 15, 17, 18, 19
 * **Rows:** 2498
 * **Columns:**
   * `date`: YYYY-MM-DD, business days with a rate
@@ -71,6 +118,40 @@ as the NIST licence asks. The SHA-256 of each file is in `catalog.json`.
 * **Changes made by the course:**
   * none (generated). A: east and north normal, mean 0, SD 1.5 m; B: east SD 1 m, north SD 2 m with a bias of 1 m north; all independent (real fixes are correlated in time). The seed is the first from 20270322 whose share of A's fixes within the model's CEP (1.766 m) lies within 0.5 binomial standard deviations of 0.5. Not fixes of any real receiver
 
+## hubble_1929.csv - Distances and radial velocities of 24 extra-galactic nebulae (Hubble, 1929)
+
+* **Source:** E. Hubble, "A relation between distance and radial velocity among extra-galactic nebulae", Proceedings of the National Academy of Sciences 15 (1929) 168-173, Table 1.
+* **URL:** https://pmc.ncbi.nlm.nih.gov/articles/PMC522427/
+* **Retrieved:** scan received on 2026-11-28 (the article as a PDF from the PubMed Central open archive, PMC522427; SHA-256 bc98cc36e172a76db65988d813510c1fe34b7ba2ea15ccefa2ef413cd6499ba2; kept privately, not published)
+* **Licence:** public domain (published before 1930); the numbers are facts
+* **Licence checked:** published in the US in 1929: public domain in the US since 2025-01-01; only the table's numbers (facts) are reproduced, with the citation
+* **Discipline, sessions, notebooks:** astronomy; 23; 16
+* **Rows:** 24
+* **Transcription:** read on the page image of Table 1 (rendered from the scan): entry A, then entry B as a second, separate reading with the rows in reverse order; the data build compares them value by value and stops on any difference; the printed checks of the page (privately kept with the scan) are checked too
+* **Columns:**
+  * `object`: the nebula, as Table 1 names it
+  * `distance [Mpc]` (Mpc): Hubble's distance r, in 10^6 parsecs (megaparsecs)
+  * `velocity [km/s]` (km/s): the measured radial velocity v, in km/s (positive: receding)
+* **Changes made by the course:**
+  * only the columns object, r and v of Table 1 are kept; the objects after N. G. C. 6822, printed as numbers only, are written NGC 598, NGC 221, ...; the velocities without their plus signs
+  * Hubble's distances are his 1929 values (later found far too small: notebook 16 says so)
+
+## machining_processes.csv - Surface roughness of 10 parts from each of three machining processes (generated)
+
+* **Source:** generated for MATH 205 by datasets/generate/gen_machining_processes.py
+* **Retrieved:** generated 2026-11-27 with numpy 2.5.5
+* **Licence:** generated for this course (CC0 1.0)
+* **Licence checked:** made for the course
+* **Discipline, sessions, notebooks:** mechanical design; 27; 19
+* **Rows:** 30
+* **Generator:** `datasets/generate/gen_machining_processes.py`, seed 20270641, numpy 2.5.5
+* **Columns:**
+  * `process`: A, B or C
+  * `part`: 1-10 within each process
+  * `roughness Ra [um]` (um): surface roughness Ra, rounded to 0.01 um
+* **Changes made by the course:**
+  * none (generated). Normal, means A 1.60, B 1.50, C 1.85 um, the same SD 0.2 um, 10 parts each. The seed is the first from 20270615 whose three means and pooled SD lie within 0.5 standard errors of the model. Not data of any real machine or workshop
+
 ## michelson_1879.csv - Michelson's 100 determinations of the speed of light in air (1879)
 
 * **Source:** A.A. Michelson, "Experimental determination of the velocity of light made at the U.S. Naval Academy, Annapolis", Astronomical Papers of the American Ephemeris and Nautical Almanac 1, part 3 (Washington: Bureau of Navigation, Navy Department, 1880), 109-145; table of results pp. 135-138. See also S.M. Stigler, "Do robust estimators deal with real data?", Annals of Statistics 5 (1977) 1055-1098, where these data became known to statisticians.
@@ -78,7 +159,7 @@ as the NIST licence asks. The SHA-256 of each file is in `catalog.json`.
 * **Retrieved:** scan downloaded and transcribed on 2026-11-27 (scan SHA-256 efec1ab9e8cb12e23f9377a0e8cfb7ca045a422d954de3d7628747ee7857a4a4)
 * **Licence:** public domain (published before 1930; US government publication)
 * **Licence checked:** 2026-11-27: published 1880 by the US Navy Department (a US government publication, and public domain in the US by age); the numbers are facts
-* **Discipline, sessions, notebooks:** physics; 4, 5, 19, 27; 03, 04, 14, 19
+* **Discipline, sessions, notebooks:** physics; 4, 5, 19, 23, 24, 27; 03, 04, 14, 16, 19
 * **Rows:** 100
 * **Transcription:** transcribed from the scan (pp. 135-138); every value (date, image, temperature, velocity) read a second time on the scan by an independent reviewer on 2026-11-27, no difference; agrees with the totals printed on p. 139 and p. 141 (the mean 299852, the greatest value, the means by image quality, 46/39/15 sets, and of the five sets at 90 degF). Two slips of the source, not used: p. 139 prints 'Least value 299650', but the table (June 18) has 299620, the value kept; and 'speed of rotation 192 (7) ... 299990', while those 7 sets average 299908.6
 * **Columns:**
@@ -151,7 +232,7 @@ as the NIST licence asks. The SHA-256 of each file is in `catalog.json`.
 * **Retrieved:** generated 2026-11-27 with numpy 2.5.5
 * **Licence:** generated for this course (CC0 1.0)
 * **Licence checked:** made for the course
-* **Discipline, sessions, notebooks:** astronomy; 12, 17, 21; 10, 12, 15
+* **Discipline, sessions, notebooks:** astronomy; 12, 17, 21, 26; 10, 12, 15, 18
 * **Rows:** 400
 * **Generator:** `datasets/generate/gen_photon_counts.py`, seed 20270307, numpy 2.5.5
 * **Columns:**
@@ -168,7 +249,7 @@ as the NIST licence asks. The SHA-256 of each file is in `catalog.json`.
 * **Retrieved:** 2026-11-27 (page SHA-256 4eec48c665260ca52ba0fcefe30bfb0a04fba2fff28c4a5f4236f0b6dad81518)
 * **Licence:** US government work (public domain)
 * **Licence checked:** 2026-11-27: a NASA web page (US government work); the page carries no notice
-* **Discipline, sessions, notebooks:** astronomy; 5, 24; 04, 16
+* **Discipline, sessions, notebooks:** astronomy; 5, 23, 24; 04, 16
 * **Rows:** 9
 * **Column definitions:** https://nssdc.gsfc.nasa.gov/planetary/factsheet/planetfact_notes.html
 * **Columns:**
@@ -298,6 +379,22 @@ as the NIST licence asks. The SHA-256 of each file is in `catalog.json`.
   * `diameter [mm]` (mm): measured diameter, rounded to 0.001 mm
 * **Changes made by the course:**
   * none (generated). Normal, SD 0.010 mm; mean 25.000 mm for subgroups 1-18, then 25.012 mm (the errors are drawn before the shift is added). Specification 25.000 +- 0.025 mm. The seed is the first from 20270315 whose subgroups 1-18 have a mean and an SD within 0.5 standard errors of the model. Not measurements of any real shaft
+
+## spring_calibration.csv - Calibration of a spring with ten known loads, each twice (generated: Hooke's law stated)
+
+* **Source:** generated for MATH 205 by datasets/generate/gen_spring_calibration.py
+* **Retrieved:** generated 2026-11-27 with numpy 2.5.5
+* **Licence:** generated for this course (CC0 1.0)
+* **Licence checked:** made for the course
+* **Discipline, sessions, notebooks:** physics; 24; 16
+* **Rows:** 20
+* **Generator:** `datasets/generate/gen_spring_calibration.py`, seed 20270528, numpy 2.5.5
+* **Columns:**
+  * `reading`: 1-20, the order of the readings
+  * `load [N]` (N): the known load hung on the spring
+  * `extension [mm]` (mm): the extension read on the ruler, to 0.1 mm
+* **Changes made by the course:**
+  * none (generated). Extension = 1.5 + 4.8 x load + normal error with SD 0.3 mm (a spring of 208.33 N/m with a pointer zero offset of 1.5 mm), rounded to 0.1 mm; the loads 0.5-5 N, each 2 times. The seed is the first from 20270523 whose fitted slope and residual SD lie within 0.5 standard errors of the model. Not data of any real spring or balance
 
 ## stock_and_market.csv - Daily returns of a market index and two stocks, 500 days (generated: betas stated)
 
